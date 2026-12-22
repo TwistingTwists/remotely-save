@@ -1,4 +1,5 @@
 import { deepStrictEqual, rejects, throws } from "assert";
+import { describe, it } from "bun:test";
 import {
   getFileRenameForDup,
   threeWayMerge,

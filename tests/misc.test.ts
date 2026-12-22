@@ -1,5 +1,5 @@
 import { strict as assert } from "assert";
-import { JSDOM } from "jsdom";
+import { beforeEach, describe, it } from "bun:test";
 import * as misc from "../src/misc";
 
 describe("Misc: hidden file", () => {
@@ -180,8 +180,19 @@ describe("Misc: get dirname", () => {
 
 describe("Misc: extract svg", () => {
   beforeEach(() => {
-    const fakeBrowser = new JSDOM("");
-    global.window = fakeBrowser.window as any;
+    global.window = {
+      DOMParser: class {
+        parseFromString(xml: string) {
+          const match = xml.match(/<svg[^>]*>([\s\S]*?)<\/svg>/i);
+          return {
+            querySelector: () => ({
+              setAttribute: () => {},
+              innerHTML: match ? match[1] : "",
+            }),
+          };
+        }
+      },
+    } as any;
   });
 
   it("should extract rect from svg correctly", () => {

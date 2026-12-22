@@ -1,4 +1,5 @@
 import { strict as assert } from "assert";
+import { describe, it } from "bun:test";
 
 import type { RemotelySavePluginSettings } from "../src/baseTypes";
 import { messyConfigToNormal, normalConfigToMessy } from "../src/configPersist";

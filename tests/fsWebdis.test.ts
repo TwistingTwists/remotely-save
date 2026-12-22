@@ -1,4 +1,5 @@
 import { strict as assert } from "assert";
+import { describe, it } from "bun:test";
 import { getOrigPath } from "../src/fsWebdis";
 
 describe("Webdis operations tests", () => {
