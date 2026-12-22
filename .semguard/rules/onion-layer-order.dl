@@ -1,6 +1,7 @@
 % Onion architecture layer order: lower layers never import higher layers, and
 % Layers 0 and 1 never import `obsidian`.
 onion_layer("src/baseTypes.ts", 0).
+onion_layer("src/mobilePolyfills.ts", 0).
 onion_layer("src/sqlClient.ts", 0).
 onion_layer("src/fsS3Helpers.ts", 1).
 onion_layer("src/settingsImportHelpers.ts", 1).

@@ -153,7 +153,7 @@ function getBuildBootstrapDefaults(): {
   const releaseTag =
     typeof __TURSO_RELEASE_TAG__ !== "undefined"
       ? __TURSO_RELEASE_TAG__
-      : "0.6.0";
+      : "0.6.1";
   const sha256Map =
     typeof __TURSO_ADDON_SHA256_MAP__ !== "undefined"
       ? __TURSO_ADDON_SHA256_MAP__

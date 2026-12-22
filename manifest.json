@@ -1,7 +1,7 @@
 {
   "id": "remotely-save-turso",
   "name": "Remotely Save (Turso)",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "minAppVersion": "0.13.21",
   "description": "Fork of Remotely Save backed by local Turso SQLite on Desktop and offline SQLite WASM on Mobile (no IndexedDB), with Cloudflare R2 fixes and sync-abort inspector.",
   "author": "fyears",
