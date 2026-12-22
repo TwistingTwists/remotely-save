@@ -213,7 +213,8 @@ export interface RemotelySavePluginSettings {
   howToCleanEmptyFolder?: EmptyFolderCleanType;
 }
 
-export const COMMAND_URI = "remotely-save";
+export const COMMAND_URI = "remotely-save-turso";
+export const LEGACY_COMMAND_URI = "remotely-save";
 export const COMMAND_CALLBACK = "remotely-save-cb";
 export const COMMAND_CALLBACK_ONEDRIVE = "remotely-save-cb-onedrive";
 export const COMMAND_CALLBACK_DROPBOX = "remotely-save-cb-dropbox";
@@ -263,11 +264,11 @@ export type DecisionTypeForMixedEntity =
   | "folder_to_be_deleted_on_local";
 
 /**
- * uniform representation
- * everything should be flat and primitive, so that we can copy.
+ * Uniform entity representation across local, remote, and Turso prevSync storage.
+ * All fields are flat primitives so entities serialize cleanly.
  */
 export interface Entity {
-  key?: string;
+  key: string;
   keyEnc?: string;
   keyRaw: string;
   mtimeCli?: number;
@@ -278,13 +279,88 @@ export interface Entity {
   mtimeSvrFmt?: string;
   prevSyncTime?: number;
   prevSyncTimeFmt?: string;
-  size?: number; // might be unknown or to be filled
+  size?: number; // plaintext byte size (may be omitted for encrypted remote files)
   sizeEnc?: number;
   sizeRaw: number;
   hash?: string;
   etag?: string;
   synthesizedFolder?: boolean;
   synthesizedFile?: boolean;
+}
+
+/**
+ * Post-encryption / normalized entity with guaranteed finite byte sizes.
+ * Enforced at the FakeFsEncrypt, sync planner, and Turso storage boundaries.
+ */
+export interface EncryptedEntity extends Entity {
+  key: string;
+  keyEnc: string;
+  sizeRaw: number;
+  sizeEnc: number;
+}
+
+export interface SyncPlanMeta {
+  version: string;
+  generateTime: number;
+  generateTimeFmt: string;
+  service: SUPPORTED_SERVICES_TYPE;
+  concurrency: number;
+  hasPassword: boolean;
+  syncConfigDir: boolean;
+  syncBookmarks: boolean;
+  syncUnderscoreItems: boolean;
+  skipSizeLargerThan: number;
+  protectModifyPercentage: number;
+  conflictAction: ConflictActionType;
+  syncDirection: SyncDirectionType;
+  triggerSource: SyncTriggerSourceType;
+  sizeof: number;
+}
+
+export const isFolderKey = (key: string): boolean => key.endsWith("/");
+
+export const isValidByteSize = (value: unknown): value is number =>
+  typeof value === "number" && Number.isFinite(value) && value >= 0;
+
+export function assertValidEntitySize(
+  entity: Entity,
+  context: string
+): asserts entity is Entity & { sizeRaw: number } {
+  if (!entity.key) {
+    throw new Error(`[${context}] Entity is missing a valid string key`);
+  }
+  if (!isValidByteSize(entity.sizeRaw)) {
+    throw new Error(
+      `[${context}] Entity "${entity.key}" has invalid sizeRaw=${String(entity.sizeRaw)}`
+    );
+  }
+  if (entity.size !== undefined && !isValidByteSize(entity.size)) {
+    throw new Error(
+      `[${context}] Entity "${entity.key}" has invalid size=${String(entity.size)}`
+    );
+  }
+  if (entity.sizeEnc !== undefined && !isValidByteSize(entity.sizeEnc)) {
+    throw new Error(
+      `[${context}] Entity "${entity.key}" has invalid sizeEnc=${String(entity.sizeEnc)}`
+    );
+  }
+}
+
+export function assertValidEncryptedEntity(
+  entity: Entity,
+  context: string
+): asserts entity is EncryptedEntity {
+  assertValidEntitySize(entity, context);
+  if (!entity.keyEnc) {
+    throw new Error(
+      `[${context}] Entity "${entity.key}" is missing a valid keyEnc`
+    );
+  }
+  if (!isValidByteSize(entity.sizeEnc)) {
+    throw new Error(
+      `[${context}] Entity "${entity.key}" is missing a valid finite sizeEnc=${String(entity.sizeEnc)}`
+    );
+  }
 }
 
 export interface UploadedType {
@@ -297,9 +373,9 @@ export interface UploadedType {
  */
 export interface MixedEntity {
   key: string;
-  local?: Entity;
-  prevSync?: Entity;
-  remote?: Entity;
+  local?: EncryptedEntity;
+  prevSync?: EncryptedEntity;
+  remote?: EncryptedEntity;
 
   decisionBranch?: number;
   decision?: DecisionTypeForMixedEntity;
@@ -307,7 +383,42 @@ export interface MixedEntity {
 
   change?: boolean;
 
-  sideNotes?: any;
+  sideNotes?: SyncPlanMeta;
+}
+
+export type SyncPlanType = Record<string, MixedEntity>;
+
+export interface ProtectModifyAbortDetails {
+  protectModifyPercentage: number;
+  realModifyDeleteCount: number;
+  allFilesCount: number;
+  realTotalCount: number;
+  percent: number;
+  mixedEntityMappings: SyncPlanType;
+  triggerSource: SyncTriggerSourceType;
+}
+
+export class ProtectModifyAbortError extends Error {
+  readonly protectModifyPercentage: number;
+  readonly realModifyDeleteCount: number;
+  readonly allFilesCount: number;
+  readonly realTotalCount: number;
+  readonly percent: number;
+  readonly mixedEntityMappings: SyncPlanType;
+  readonly triggerSource: SyncTriggerSourceType;
+
+  constructor(message: string, details: ProtectModifyAbortDetails) {
+    super(message);
+    this.name = "ProtectModifyAbortError";
+    this.protectModifyPercentage = details.protectModifyPercentage;
+    this.realModifyDeleteCount = details.realModifyDeleteCount;
+    this.allFilesCount = details.allFilesCount;
+    this.realTotalCount = details.realTotalCount;
+    this.percent = details.percent;
+    this.mixedEntityMappings = details.mixedEntityMappings;
+    this.triggerSource = details.triggerSource;
+    Object.setPrototypeOf(this, new.target.prototype);
+  }
 }
 
 /**

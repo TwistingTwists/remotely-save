@@ -1,10 +1,10 @@
 import type { Vault } from "obsidian";
 
-import type { SyncPlanType } from "../pro/src/sync";
 import {
   DEFAULT_DEBUG_FOLDER,
   DEFAULT_PROFILER_RESULT_FILE_PREFIX,
   DEFAULT_SYNC_PLANS_HISTORY_FILE_PREFIX,
+  type SyncPlanType,
 } from "./baseTypes";
 import {
   readAllProfilerResultsByVault,
