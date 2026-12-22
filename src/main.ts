@@ -65,6 +65,7 @@ import {
 import { syncer } from "../pro/src/sync";
 import type {
   RemotelySavePluginSettings,
+  SyncPlanType,
   SyncTriggerSourceType,
 } from "./baseTypes";
 import {
@@ -72,6 +73,7 @@ import {
   COMMAND_CALLBACK_DROPBOX,
   COMMAND_CALLBACK_ONEDRIVE,
   COMMAND_URI,
+  ProtectModifyAbortError,
 } from "./baseTypes";
 import { API_VER_ENSURE_REQURL_OK } from "./baseTypesObs";
 import { messyConfigToNormal, normalConfigToMessy } from "./configPersist";
@@ -98,11 +100,12 @@ import type { LangTypeAndAuto, TransItemType } from "./i18n";
 import { importQrCodeUri } from "./importExport";
 import {
   type InternalDBs,
-  clearAllLoggerOutputRecords,
   clearExpiredSyncPlanRecords,
+  closeDBs,
   getLastFailedSyncTimeByVault,
   getLastSuccessSyncTimeByVault,
   prepareDBs,
+  readAllSyncPlanRecordTextsByVault,
   upsertLastFailedSyncTimeByVault,
   upsertLastSuccessSyncTimeByVault,
   upsertPluginVersionByVault,
@@ -110,6 +113,8 @@ import {
 import { changeMobileStatusBar } from "./misc";
 import { DEFAULT_PROFILER_CONFIG, Profiler } from "./profiler";
 import { RemotelySaveSettingTab } from "./settings";
+import { type SyncAbortReport, analyzeSyncPlan } from "./syncAbortAnalyzer";
+import { SyncAbortInvestigationModal } from "./syncAbortModal";
 import { SyncAlgoV3Modal } from "./syncAlgoV3Notice";
 
 const DEFAULT_SETTINGS: RemotelySavePluginSettings = {
@@ -214,7 +219,7 @@ const getStatusBarShortMsgFromSyncSource = (
 };
 
 export default class RemotelySavePlugin extends Plugin {
-  settings!: RemotelySavePluginSettings;
+  declare settings: RemotelySavePluginSettings;
   db!: InternalDBs;
   isSyncing!: boolean;
   hasPendingSyncOnSave!: boolean;
@@ -230,6 +235,7 @@ export default class RemotelySavePlugin extends Plugin {
   debugServerTemp?: string;
   syncEvent?: Events;
   appContainerObserver?: MutationObserver;
+  lastProtectAbortError?: ProtectModifyAbortError;
 
   async syncRun(triggerSource: SyncTriggerSourceType = "manual") {
     let profiler: Profiler | undefined = undefined;
@@ -395,6 +401,24 @@ export default class RemotelySavePlugin extends Plugin {
 
     const errNotifyFunc = async (s: SyncTriggerSourceType, error: Error) => {
       console.error(error);
+      if (error instanceof ProtectModifyAbortError) {
+        this.lastProtectAbortError = error;
+        new Notice(error.message, 15 * 1000);
+        if (s === "manual") {
+          const report = analyzeSyncPlan(error.mixedEntityMappings, {
+            protectModifyPercentage: error.protectModifyPercentage,
+            realModifyDeleteCount: error.realModifyDeleteCount,
+            allFilesCount: error.allFilesCount,
+          });
+          this.openSyncAbortModal(report);
+        } else {
+          new Notice(
+            'Sync aborted by protection threshold. Run "Inspect last sync plan / >50% abort" to investigate.',
+            15 * 1000
+          );
+        }
+        return;
+      }
       if (error instanceof AggregateError) {
         for (const e of error.errors) {
           getNotice(s, e.message, 10 * 1000);
@@ -483,6 +507,7 @@ export default class RemotelySavePlugin extends Plugin {
       return;
     }
 
+    this.lastProtectAbortError = undefined;
     const configSaver = async () => await this.saveSettings();
 
     await syncer(
@@ -576,9 +601,6 @@ export default class RemotelySavePlugin extends Plugin {
       );
       throw err;
     }
-
-    // must AFTER preparing DB
-    this.enableAutoClearOutputToDBHistIfSet();
 
     // must AFTER preparing DB
     this.enableAutoClearSyncPlanHist();
@@ -1228,6 +1250,47 @@ export default class RemotelySavePlugin extends Plugin {
     });
 
     this.addCommand({
+      id: "inspect-last-sync-abort",
+      name: "Inspect last sync plan / >50% abort",
+      icon: iconNameLogs,
+      callback: async () => {
+        if (this.lastProtectAbortError !== undefined) {
+          const err = this.lastProtectAbortError;
+          const report = analyzeSyncPlan(err.mixedEntityMappings, {
+            protectModifyPercentage: err.protectModifyPercentage,
+            realModifyDeleteCount: err.realModifyDeleteCount,
+            allFilesCount: err.allFilesCount,
+          });
+          this.openSyncAbortModal(report);
+          return;
+        }
+
+        const records = await readAllSyncPlanRecordTextsByVault(
+          this.db,
+          this.vaultRandomID
+        );
+        if (records.length === 0) {
+          new Notice(
+            "No saved sync plan found yet. Run a sync or dry run first."
+          );
+          return;
+        }
+
+        try {
+          // SAFETY: sync_plans_history rows are JSON-serialized SyncPlanType maps written by insertSyncPlanRecordByVault.
+          const latestPlan = JSON.parse(records[0]) as SyncPlanType;
+          const report = analyzeSyncPlan(latestPlan, {
+            protectModifyPercentage: this.settings.protectModifyPercentage ?? 50,
+          });
+          this.openSyncAbortModal(report);
+        } catch (e) {
+          console.error("Failed to parse saved sync plan", e);
+          new Notice(`Failed to parse last sync plan: ${e}`);
+        }
+      },
+    });
+
+    this.addCommand({
       id: "export-sync-plans-1-only-change",
       name: t("command_exportsyncplans_1_only_change"),
       icon: iconNameLogs,
@@ -1333,6 +1396,13 @@ export default class RemotelySavePlugin extends Plugin {
         revokeAuthSetting: undefined,
       };
     }
+    if (this.db !== undefined) {
+      try {
+        await closeDBs(this.db);
+      } catch (e) {
+        console.error("Failed to close DBs on unload", e);
+      }
+    }
   }
 
   async loadSettings() {
@@ -1411,6 +1481,10 @@ export default class RemotelySavePlugin extends Plugin {
     }
     if (this.settings.ignorePaths === undefined) {
       this.settings.ignorePaths = [];
+    } else {
+      this.settings.ignorePaths = this.settings.ignorePaths
+        .map((x) => x.trim())
+        .filter((x) => x !== "");
     }
     if (this.settings.onlyAllowPaths === undefined) {
       this.settings.onlyAllowPaths = [];
@@ -1740,15 +1814,27 @@ export default class RemotelySavePlugin extends Plugin {
     }
   }
 
+  getPluginDir(vaultBasePath: string): string | undefined {
+    if (!(this.app.vault.adapter instanceof FileSystemAdapter)) {
+      return undefined;
+    }
+    const base = vaultBasePath.replace(/[/\\]+$/, "");
+    const configDir = this.app.vault.configDir.replace(/^[/\\]+|[/\\]+$/g, "");
+    const pluginId = this.manifest.id.replace(/^[/\\]+|[/\\]+$/g, "");
+    return `${base}/${configDir}/plugins/${pluginId}`;
+  }
+
   async prepareDBAndVaultRandomID(
     vaultBasePath: string,
     vaultRandomIDFromOldConfigFile: string,
     profileID: string
   ) {
+    const pluginDir = this.getPluginDir(vaultBasePath);
     const { db, vaultRandomID } = await prepareDBs(
       vaultBasePath,
       vaultRandomIDFromOldConfigFile,
-      profileID
+      profileID,
+      { pluginDir }
     );
     this.db = db;
     this.vaultRandomID = vaultRandomID;
@@ -2063,15 +2149,16 @@ export default class RemotelySavePlugin extends Plugin {
     }
   }
 
-  enableAutoClearOutputToDBHistIfSet() {
-    const initClearOutputToDBHistAfterMilliseconds = 1000 * 30;
-
-    this.app.workspace.onLayoutReady(() => {
-      // init run
-      window.setTimeout(() => {
-        clearAllLoggerOutputRecords(this.db);
-      }, initClearOutputToDBHistAfterMilliseconds);
-    });
+  private openSyncAbortModal(report: SyncAbortReport) {
+    new SyncAbortInvestigationModal(this.app, report, async () => {
+      await exportVaultSyncPlansToFiles(
+        this.db,
+        this.app.vault,
+        this.vaultRandomID,
+        1,
+        true
+      );
+    }).open();
   }
 
   enableAutoClearSyncPlanHist() {

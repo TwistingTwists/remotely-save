@@ -49,11 +49,7 @@ import {
 } from "./fsOnedrive";
 import { simpleTransRemotePrefix } from "./fsS3";
 import type { TransItemType } from "./i18n";
-import {
-  exportQrCodeUri,
-  importQrCodeUri,
-  parseUriByHand,
-} from "./importExport";
+import { exportQrCodeUri, parseSettingsImport } from "./importExport";
 import {
   clearAllPrevSyncRecordByVault,
   clearAllSyncPlanRecords,
@@ -2236,9 +2232,9 @@ export class RemotelySaveSettingTab extends PluginSettingTab {
           .setValue(`${(this.plugin.settings.ignorePaths ?? []).join("\n")}`)
           .onChange(async (value) => {
             this.plugin.settings.ignorePaths = value
-              .trim()
               .split("\n")
-              .filter((x) => x.trim() !== "");
+              .map((x) => x.trim())
+              .filter((x) => x !== "");
             await this.plugin.saveSettings();
           });
         textArea.inputEl.rows = 10;
@@ -2689,44 +2685,51 @@ export class RemotelySaveSettingTab extends PluginSettingTab {
       });
 
     let importSettingVal = "";
+    let importSettingText: TextComponent | undefined = undefined;
     new Setting(importExportDiv)
       .setName(t("settings_import"))
       .setDesc(t("settings_import_desc"))
-      .addText((text) =>
+      .addText((text) => {
+        importSettingText = text;
         text
-          .setPlaceholder("obsidian://remotely-save?func=settings&...")
+          .setPlaceholder("obsidian://remotely-save?func=settings&... or JSON")
           .setValue("")
           .onChange((val) => {
             importSettingVal = val;
-          })
-      )
+          });
+      })
       .addButton(async (button) => {
         button.setButtonText(t("confirm"));
         button.onClick(async () => {
-          if (importSettingVal !== "") {
-            // console.debug(importSettingVal);
+          if (importSettingVal.trim() !== "") {
             try {
-              const inputParams = parseUriByHand(importSettingVal);
-              const parsed = importQrCodeUri(
-                inputParams,
+              const parsed = parseSettingsImport(
+                importSettingVal,
                 this.app.vault.getName()
               );
               if (parsed.status === "error") {
                 new Notice(parsed.message);
-              } else {
+              } else if (parsed.result !== undefined) {
                 const copied = cloneDeep(parsed.result);
-                // new Notice(JSON.stringify(copied))
+                if (copied.s3 !== undefined) {
+                  copied.s3 = Object.assign(
+                    {},
+                    this.plugin.settings.s3,
+                    copied.s3
+                  );
+                }
                 this.plugin.settings = Object.assign(
                   {},
                   this.plugin.settings,
                   copied
                 );
-                this.plugin.saveSettings();
+                await this.plugin.saveSettings();
                 new Notice(
                   t("protocol_saveqr", {
                     manifestName: this.plugin.manifest.name,
                   })
                 );
+                importSettingText?.setValue("");
               }
             } catch (e) {
               new Notice(`${e}`);
@@ -3014,7 +3017,7 @@ export class RemotelySaveSettingTab extends PluginSettingTab {
       .addButton(async (button) => {
         button.setButtonText(t("settings_resetcache_button"));
         button.onClick(async () => {
-          await destroyDBs();
+          await destroyDBs(this.plugin.db);
           new Notice(t("settings_resetcache_notice"));
           this.plugin.unload();
         });
