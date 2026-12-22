@@ -12,7 +12,7 @@ import { afterEach, describe, expect, it } from "bun:test";
 import {
   ensureNativeAddonInPluginDir,
   resolveTursoAddonFilename,
-} from "../src/tursoDriver";
+} from "../src/tursoBootstrap";
 
 const tempDirs: string[] = [];
 

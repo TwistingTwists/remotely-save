@@ -11,6 +11,7 @@ pnpm-lock.yaml
 main.js
 *.js.map
 turso.*.node
+.turso-addons/
 
 # obsidian
 data.json

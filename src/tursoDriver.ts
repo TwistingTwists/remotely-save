@@ -3,46 +3,29 @@ import {
   type NativeDatabase,
   type Transaction,
 } from "@tursodatabase/database-common";
+import type {
+  SqlClient,
+  SqlParams,
+  SqlQueryRunner,
+  SqlRow,
+  SqlRunResult,
+} from "./sqlClient";
 
-export type SqlBindValue = string | number | bigint | Uint8Array | null;
-export type SqlRowValue = SqlBindValue | ArrayBuffer | undefined;
-export type SqlRow = Record<string, SqlRowValue>;
-export type SqlParams = readonly SqlBindValue[] | Record<string, SqlBindValue>;
-
-export interface TursoRunResult {
-  changes: number;
-  lastInsertRowid: number;
-}
-
-export interface TursoQueryRunner {
-  exec(sql: string): Promise<void>;
-  run(sql: string, params?: SqlParams): Promise<TursoRunResult>;
-  get<T extends SqlRow = SqlRow>(
-    sql: string,
-    params?: SqlParams
-  ): Promise<T | undefined>;
-  all<T extends SqlRow = SqlRow>(
-    sql: string,
-    params?: SqlParams
-  ): Promise<T[]>;
-}
-
-export interface TursoAddonBootstrapConfig {
-  readonly releaseRepo?: string;
-  readonly releaseTag?: string;
-  readonly expectedSha256Map?: Readonly<Record<string, string>>;
-  readonly downloader?: (
-    url: string,
-    onProgress?: (receivedBytes: number, totalBytes?: number) => void
-  ) => Promise<Uint8Array>;
-}
+export type {
+  SqlBindValue,
+  SqlClient,
+  SqlParams,
+  SqlQueryRunner,
+  SqlRow,
+  SqlRowValue,
+  SqlRunResult,
+} from "./sqlClient";
 
 export interface TursoOpenOptions {
-  dbPath: string;
-  pluginDir?: string;
-  busyTimeoutMs?: number;
-  onAddonStatus?: (message: string) => void;
-  bootstrap?: TursoAddonBootstrapConfig;
+  readonly dbPath: string;
+  readonly pluginDir?: string;
+  readonly addonPath?: string;
+  readonly busyTimeoutMs?: number;
 }
 
 interface RuntimeRequire {
@@ -63,51 +46,19 @@ interface RuntimeNodeFs {
   existsSync: (p: string) => boolean;
   mkdirSync: (p: string, opts?: { recursive?: boolean }) => void;
   rmSync: (p: string, opts?: { force?: boolean }) => void;
-  writeFileSync: (p: string, data: Uint8Array) => void;
-  renameSync: (oldPath: string, newPath: string) => void;
-}
-
-interface RuntimeNodeCrypto {
-  createHash: (alg: string) => {
-    update: (data: Uint8Array) => { digest: (enc: "hex") => string };
-  };
-}
-
-interface RuntimeIncomingMessage {
-  statusCode?: number;
-  headers: Record<string, string | string[] | undefined>;
-  on: (event: string, listener: (...args: unknown[]) => void) => void;
-  resume: () => void;
-}
-
-interface RuntimeClientRequest {
-  on: (event: string, listener: (err: Error) => void) => void;
-  setTimeout: (ms: number, cb: () => void) => void;
-  destroy: (err?: Error) => void;
-}
-
-interface RuntimeNodeHttps {
-  get: (
-    url: string,
-    options: { headers?: Record<string, string> },
-    cb: (res: RuntimeIncomingMessage) => void
-  ) => RuntimeClientRequest;
 }
 
 interface RuntimeNodeEnv {
-  isElectronDesktop: boolean;
-  require: RuntimeRequire;
-  process: RuntimeProcessInfo;
-  path: RuntimeNodePath;
-  fs: RuntimeNodeFs;
+  readonly isElectronDesktop: boolean;
+  readonly require: RuntimeRequire;
+  readonly process: RuntimeProcessInfo;
+  readonly path: RuntimeNodePath;
+  readonly fs: RuntimeNodeFs;
 }
 
 interface NodeRuntimeGlobal {
   require?: RuntimeRequire;
   process?: Partial<RuntimeProcessInfo>;
-  __TURSO_RELEASE_REPO__?: string;
-  __TURSO_RELEASE_TAG__?: string;
-  __TURSO_ADDON_SHA256_MAP__?: Record<string, string>;
 }
 
 interface NativeTursoAddon {
@@ -119,248 +70,24 @@ interface HighLevelTursoPackage {
 }
 
 const DEFAULT_BUSY_TIMEOUT_MS = 5000;
-const MAX_DOWNLOAD_REDIRECTS = 5;
-const DOWNLOAD_TIMEOUT_MS = 60_000;
 
-declare const __TURSO_RELEASE_REPO__: string | undefined;
-declare const __TURSO_RELEASE_TAG__: string | undefined;
-declare const __TURSO_ADDON_SHA256_MAP__: Record<string, string> | undefined;
-
-export function resolveTursoAddonFilename(
+function resolveCandidateAddonFilenames(
   platform: string,
   arch: string
-): string {
+): readonly string[] {
   const key = `${platform}-${arch}`;
   switch (key) {
     case "darwin-arm64":
-      return "turso.darwin-arm64.node";
+      return ["turso.darwin-arm64.node"];
     case "linux-x64":
-      return "turso.linux-x64-gnu.node";
+      return ["turso.linux-x64-gnu.node", "turso.linux-x64.node"];
     case "linux-arm64":
-      return "turso.linux-arm64-gnu.node";
+      return ["turso.linux-arm64-gnu.node", "turso.linux-arm64.node"];
     case "win32-x64":
-      return "turso.win32-x64-msvc.node";
+      return ["turso.win32-x64-msvc.node", "turso.win32-x64.node"];
     default:
-      return `turso.${key}.node`;
+      return [`turso.${key}.node`];
   }
-}
-
-function getBuildBootstrapDefaults(): {
-  releaseRepo: string;
-  releaseTag: string;
-  sha256Map: Record<string, string>;
-} {
-  const releaseRepo =
-    typeof __TURSO_RELEASE_REPO__ !== "undefined"
-      ? __TURSO_RELEASE_REPO__
-      : "TwistingTwists/remotely-save";
-  const releaseTag =
-    typeof __TURSO_RELEASE_TAG__ !== "undefined"
-      ? __TURSO_RELEASE_TAG__
-      : "0.5.25-turso.1";
-  const sha256Map =
-    typeof __TURSO_ADDON_SHA256_MAP__ !== "undefined"
-      ? __TURSO_ADDON_SHA256_MAP__
-      : {};
-  return { releaseRepo, releaseTag, sha256Map };
-}
-
-function downloadBinaryViaNodeHttps(
-  env: RuntimeNodeEnv,
-  url: string,
-  onProgress?: (receivedBytes: number, totalBytes?: number) => void,
-  redirectDepth = 0
-): Promise<Uint8Array> {
-  if (redirectDepth > MAX_DOWNLOAD_REDIRECTS) {
-    return Promise.reject(
-      new Error(`Too many redirects while downloading Turso addon from ${url}`)
-    );
-  }
-  const httpsModName = url.startsWith("http://") ? "http" : "https";
-  const httpClient = env.require<RuntimeNodeHttps>(httpsModName);
-
-  return new Promise<Uint8Array>((resolve, reject) => {
-    const req = httpClient.get(
-      url,
-      {
-        headers: {
-          "User-Agent": "remotely-save-turso-obsidian",
-          Accept: "application/octet-stream",
-        },
-      },
-      (res) => {
-        const status = res.statusCode ?? 0;
-        const locationHeader = res.headers.location;
-        const location = Array.isArray(locationHeader)
-          ? locationHeader[0]
-          : locationHeader;
-
-        if (
-          (status === 301 ||
-            status === 302 ||
-            status === 303 ||
-            status === 307 ||
-            status === 308) &&
-          location
-        ) {
-          res.resume();
-          const nextUrl = new URL(location, url).href;
-          downloadBinaryViaNodeHttps(
-            env,
-            nextUrl,
-            onProgress,
-            redirectDepth + 1
-          ).then(resolve, reject);
-          return;
-        }
-
-        if (status !== 200) {
-          res.resume();
-          reject(
-            new Error(
-              `Failed to download Turso addon (${url}): HTTP ${status}`
-            )
-          );
-          return;
-        }
-
-        const lenHeader = res.headers["content-length"];
-        const lenStr = Array.isArray(lenHeader) ? lenHeader[0] : lenHeader;
-        const totalBytes = lenStr ? Number.parseInt(lenStr, 10) : undefined;
-        const chunks: Uint8Array[] = [];
-        let received = 0;
-
-        res.on("data", (chunk: unknown) => {
-          const bytes =
-            chunk instanceof Uint8Array
-              ? chunk
-              : new Uint8Array(chunk as ArrayBuffer);
-          chunks.push(bytes);
-          received += bytes.byteLength;
-          onProgress?.(
-            received,
-            totalBytes !== undefined && Number.isFinite(totalBytes)
-              ? totalBytes
-              : undefined
-          );
-        });
-
-        res.on("end", () => {
-          const out = new Uint8Array(received);
-          let offset = 0;
-          for (const part of chunks) {
-            out.set(part, offset);
-            offset += part.byteLength;
-          }
-          resolve(out);
-        });
-
-        res.on("error", (err: unknown) => {
-          reject(err instanceof Error ? err : new Error(String(err)));
-        });
-      }
-    );
-
-    req.setTimeout(DOWNLOAD_TIMEOUT_MS, () => {
-      req.destroy(
-        new Error(
-          `Timed out after ${DOWNLOAD_TIMEOUT_MS / 1000}s downloading Turso addon`
-        )
-      );
-    });
-    req.on("error", reject);
-  });
-}
-
-export async function ensureNativeAddonInPluginDir(
-  pluginDir: string,
-  options?: {
-    readonly onStatus?: (message: string) => void;
-    readonly bootstrap?: TursoAddonBootstrapConfig;
-    readonly platform?: string;
-    readonly arch?: string;
-  }
-): Promise<{ readonly addonPath: string; readonly downloaded: boolean }> {
-  const env = getRuntimeNodeEnv();
-  const platform = options?.platform ?? env.process.platform;
-  const arch = options?.arch ?? env.process.arch;
-  const addonFilename = resolveTursoAddonFilename(platform, arch);
-  const addonPath = env.path.join(pluginDir, addonFilename);
-
-  if (env.fs.existsSync(addonPath)) {
-    return { addonPath, downloaded: false };
-  }
-
-  const defaults = getBuildBootstrapDefaults();
-  const releaseRepo = options?.bootstrap?.releaseRepo ?? defaults.releaseRepo;
-  const releaseTag = options?.bootstrap?.releaseTag ?? defaults.releaseTag;
-  const expectedSha256 =
-    options?.bootstrap?.expectedSha256Map?.[addonFilename] ??
-    defaults.sha256Map[addonFilename];
-
-  const downloadUrl = `https://github.com/${releaseRepo}/releases/download/${encodeURIComponent(
-    releaseTag
-  )}/${encodeURIComponent(addonFilename)}`;
-
-  options?.onStatus?.(
-    `First-run setup: downloading Turso engine (${addonFilename})…`
-  );
-
-  let lastReportedPct = -1;
-  const onProgress = (received: number, total?: number) => {
-    if (!options?.onStatus) {
-      return;
-    }
-    if (total !== undefined && total > 0) {
-      const pct = Math.min(100, Math.floor((received * 100) / total));
-      if (pct >= lastReportedPct + 5 || pct === 100) {
-        lastReportedPct = pct;
-        const recMb = (received / (1024 * 1024)).toFixed(1);
-        const totMb = (total / (1024 * 1024)).toFixed(1);
-        options.onStatus(
-          `First-run setup: downloading Turso engine ${pct}% (${recMb} / ${totMb} MB)…`
-        );
-      }
-    }
-  };
-
-  const bytes = options?.bootstrap?.downloader
-    ? await options.bootstrap.downloader(downloadUrl, onProgress)
-    : await downloadBinaryViaNodeHttps(env, downloadUrl, onProgress);
-
-  if (bytes.byteLength === 0) {
-    throw new Error(
-      `Downloaded empty Turso addon from ${downloadUrl}; aborting setup.`
-    );
-  }
-
-  if (expectedSha256 !== undefined && expectedSha256 !== "") {
-    options?.onStatus?.("First-run setup: verifying Turso engine SHA-256…");
-    const cryptoModName = "crypto";
-    const nodeCrypto = env.require<RuntimeNodeCrypto>(cryptoModName);
-    const actualSha256 = nodeCrypto
-      .createHash("sha256")
-      .update(bytes)
-      .digest("hex");
-    if (actualSha256.toLowerCase() !== expectedSha256.toLowerCase()) {
-      throw new Error(
-        `Turso addon SHA-256 mismatch for ${addonFilename}: expected ${expectedSha256}, got ${actualSha256}`
-      );
-    }
-  }
-
-  env.fs.mkdirSync(pluginDir, { recursive: true });
-  const tmpPath = `${addonPath}.tmp.${Date.now()}`;
-  try {
-    env.fs.writeFileSync(tmpPath, bytes);
-    env.fs.renameSync(tmpPath, addonPath);
-  } catch (err) {
-    env.fs.rmSync(tmpPath, { force: true });
-    throw err;
-  }
-
-  options?.onStatus?.("First-run setup complete: Turso SQLite engine ready.");
-  return { addonPath, downloaded: true };
 }
 
 function readProcessInfo(
@@ -440,42 +167,71 @@ function tryOpenNativeAddon(
   return new DatabasePromise(new addon.Database(dbPath));
 }
 
-async function createDatabasePromise(
+function findExistingAddonInDir(
   env: RuntimeNodeEnv,
-  dbPath: string,
-  pluginDir?: string,
-  onAddonStatus?: (message: string) => void,
-  bootstrap?: TursoAddonBootstrapConfig
-): Promise<DatabasePromise> {
-  const platformArch = `${env.process.platform}-${env.process.arch}`;
-  const addonFilename = resolveTursoAddonFilename(
+  dir: string
+): string | undefined {
+  const candidates = resolveCandidateAddonFilenames(
     env.process.platform,
     env.process.arch
   );
+  for (const filename of candidates) {
+    const full = env.path.join(dir, filename);
+    if (env.fs.existsSync(full)) {
+      return full;
+    }
+  }
+  return undefined;
+}
+
+function createDatabasePromise(
+  env: RuntimeNodeEnv,
+  dbPath: string,
+  pluginDir?: string,
+  explicitAddonPath?: string
+): DatabasePromise {
+  if (explicitAddonPath) {
+    if (!env.fs.existsSync(explicitAddonPath)) {
+      throw new Error(
+        `Turso native addon not found at "${explicitAddonPath}". Run Turso bootstrap setup first.`
+      );
+    }
+    const opened = tryOpenNativeAddon(env, explicitAddonPath, dbPath);
+    if (opened === undefined) {
+      throw new Error(
+        `Invalid Turso native addon at "${explicitAddonPath}": missing Database export`
+      );
+    }
+    return opened;
+  }
 
   if (env.isElectronDesktop) {
     if (!pluginDir) {
+      throw new Error("Turso native addon requires pluginDir or addonPath in Obsidian Desktop");
+    }
+    const found = findExistingAddonInDir(env, pluginDir);
+    if (!found) {
+      const expected = resolveCandidateAddonFilenames(
+        env.process.platform,
+        env.process.arch
+      )[0];
       throw new Error(
-        `Turso native addon (${addonFilename}) requires pluginDir in Obsidian Desktop`
+        `Turso native addon (${expected}) not found in "${pluginDir}". Run Turso bootstrap setup first.`
       );
     }
-    const { addonPath } = await ensureNativeAddonInPluginDir(pluginDir, {
-      onStatus: onAddonStatus,
-      bootstrap,
-    });
-    const opened = tryOpenNativeAddon(env, addonPath, dbPath);
+    const opened = tryOpenNativeAddon(env, found, dbPath);
     if (opened === undefined) {
       throw new Error(
-        `Invalid Turso native addon at "${addonPath}": missing Database export`
+        `Invalid Turso native addon at "${found}": missing Database export`
       );
     }
     return opened;
   }
 
   if (pluginDir) {
-    const candidatePath = env.path.join(pluginDir, addonFilename);
-    if (env.fs.existsSync(candidatePath)) {
-      const opened = tryOpenNativeAddon(env, candidatePath, dbPath);
+    const found = findExistingAddonInDir(env, pluginDir);
+    if (found) {
+      const opened = tryOpenNativeAddon(env, found, dbPath);
       if (opened !== undefined) {
         return opened;
       }
@@ -485,20 +241,27 @@ async function createDatabasePromise(
   // Construct package specifiers dynamically so bundlers never statically trace native addons.
   const scope = "@tursodatabase";
   const pkgName = `${scope}/database`;
-  const platformAddonSpec = `${pkgName}-${platformArch}/${addonFilename}`;
-  try {
-    const opened = tryOpenNativeAddon(env, platformAddonSpec, dbPath);
-    if (opened !== undefined) {
-      return opened;
+  const platformArch = `${env.process.platform}-${env.process.arch}`;
+  for (const filename of resolveCandidateAddonFilenames(
+    env.process.platform,
+    env.process.arch
+  )) {
+    const suffix = filename.replace(/^turso\./, "").replace(/\.node$/, "");
+    const platformAddonSpec = `${pkgName}-${suffix}/${filename}`;
+    try {
+      const opened = tryOpenNativeAddon(env, platformAddonSpec, dbPath);
+      if (opened !== undefined) {
+        return opened;
+      }
+    } catch {
+      // Try next candidate or high-level package below.
     }
-  } catch {
-    // Fall through to @tursodatabase/database (handles -gnu / -msvc platform package names).
   }
 
   const pkg = env.require<HighLevelTursoPackage | undefined>(pkgName);
   if (pkg?.Database === undefined) {
     throw new Error(
-      `Failed to load Turso native database driver via "${platformAddonSpec}" or "${pkgName}"`
+      `Failed to load Turso native database driver for "${platformArch}" via "${pkgName}"`
     );
   }
   return new pkg.Database(dbPath);
@@ -514,12 +277,12 @@ function toBindArgs(params?: SqlParams): unknown[] {
   return [params];
 }
 
-function wrapRunner(target: DatabasePromise | Transaction): TursoQueryRunner {
+function wrapRunner(target: DatabasePromise | Transaction): SqlQueryRunner {
   return {
     async exec(sql: string): Promise<void> {
       await target.exec(sql);
     },
-    async run(sql: string, params?: SqlParams): Promise<TursoRunResult> {
+    async run(sql: string, params?: SqlParams): Promise<SqlRunResult> {
       const bindArgs = toBindArgs(params);
       return await target.run(sql, ...bindArgs);
     },
@@ -529,7 +292,7 @@ function wrapRunner(target: DatabasePromise | Transaction): TursoQueryRunner {
     ): Promise<T | undefined> {
       const bindArgs = toBindArgs(params);
       const row = await target.get(sql, ...bindArgs);
-      // SAFETY: @tursodatabase/database-common returns untyped row objects from SQLite queries; callers type the expected columns via T.
+      // SAFETY: @tursodatabase/database-common returns untyped row objects from SQLite queries; callers type expected columns via T.
       return row as T | undefined;
     },
     async all<T extends SqlRow = SqlRow>(
@@ -538,7 +301,7 @@ function wrapRunner(target: DatabasePromise | Transaction): TursoQueryRunner {
     ): Promise<T[]> {
       const bindArgs = toBindArgs(params);
       const rows = await target.all(sql, ...bindArgs);
-      // SAFETY: @tursodatabase/database-common returns untyped row arrays from SQLite queries; callers type the expected columns via T.
+      // SAFETY: @tursodatabase/database-common returns untyped row arrays from SQLite queries; callers type expected columns via T.
       return rows as T[];
     },
   };
@@ -556,11 +319,11 @@ export function joinRuntimePath(...segments: string[]): string {
   }
 }
 
-export class TursoClient implements TursoQueryRunner {
+export class TursoClient implements SqlClient {
   readonly dbPath: string;
   private readonly db: DatabasePromise;
   private readonly env: RuntimeNodeEnv;
-  private readonly runner: TursoQueryRunner;
+  private readonly runner: SqlQueryRunner;
   private closed = false;
 
   private constructor(
@@ -578,9 +341,8 @@ export class TursoClient implements TursoQueryRunner {
     const {
       dbPath,
       pluginDir,
+      addonPath,
       busyTimeoutMs = DEFAULT_BUSY_TIMEOUT_MS,
-      onAddonStatus,
-      bootstrap,
     } = options;
 
     if (dbPath.trim() === "") {
@@ -597,13 +359,7 @@ export class TursoClient implements TursoQueryRunner {
       }
     }
 
-    const db = await createDatabasePromise(
-      env,
-      dbPath,
-      pluginDir,
-      onAddonStatus,
-      bootstrap
-    );
+    const db = createDatabasePromise(env, dbPath, pluginDir, addonPath);
     await db.connect();
 
     try {
@@ -624,7 +380,7 @@ export class TursoClient implements TursoQueryRunner {
     await this.runner.exec(sql);
   }
 
-  async run(sql: string, params?: SqlParams): Promise<TursoRunResult> {
+  async run(sql: string, params?: SqlParams): Promise<SqlRunResult> {
     return await this.runner.run(sql, params);
   }
 
@@ -642,7 +398,7 @@ export class TursoClient implements TursoQueryRunner {
     return await this.runner.all<T>(sql, params);
   }
 
-  async transaction<T>(fn: (tx: TursoQueryRunner) => Promise<T>): Promise<T> {
+  async transaction<T>(fn: (tx: SqlQueryRunner) => Promise<T>): Promise<T> {
     const wrapped = this.db.transactionAsync(async (nativeTx: Transaction) => {
       return await fn(wrapRunner(nativeTx));
     });

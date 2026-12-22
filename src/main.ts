@@ -124,6 +124,7 @@ import {
   formatSyncSummaryLine,
   summarizeSyncPlan,
 } from "./syncProgress";
+import { ensureNativeAddonInPluginDir } from "./tursoBootstrap";
 
 const DEFAULT_SETTINGS: RemotelySavePluginSettings = {
   s3: DEFAULT_S3_CONFIG,
@@ -1875,19 +1876,27 @@ export default class RemotelySavePlugin extends Plugin {
     const pluginDir = this.getPluginDir(vaultBasePath);
     let setupNotice: Notice | undefined;
     try {
-      const { db, vaultRandomID } = await prepareDBs(
-        vaultBasePath,
-        vaultRandomIDFromOldConfigFile,
-        profileID,
-        {
-          pluginDir,
-          onAddonStatus: (msg) => {
+      let addonPath: string | undefined;
+      if (pluginDir !== undefined) {
+        const ensured = await ensureNativeAddonInPluginDir(pluginDir, {
+          onStatus: (msg) => {
             if (setupNotice === undefined) {
               setupNotice = new Notice(msg, 0);
             } else {
               setupNotice.setMessage(msg);
             }
           },
+        });
+        addonPath = ensured.addonPath;
+      }
+
+      const { db, vaultRandomID } = await prepareDBs(
+        vaultBasePath,
+        vaultRandomIDFromOldConfigFile,
+        profileID,
+        {
+          pluginDir,
+          addonPath,
         }
       );
       this.db = db;

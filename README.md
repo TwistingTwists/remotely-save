@@ -14,12 +14,12 @@ The original upstream README is preserved in `README.upstream.md`.
 - **S3 credential migration:** Accepts upstream `obsidian://remotely-save?func=settings&...` URIs, `obsidian://remotely-save-turso?...` URIs, raw S3 JSON, and obfuscated upstream `data.json` in **Import Settings**, normalizing `remotePrefix` and trimming `ignorePaths`.
 - **Pure Bun + TypeScript 7 build & onion-layer guardrails:** Replaced `webpack`/`esbuild` with `build.ts` (`Bun.build`) and `bun test`, tightened `EncryptedEntity` boundary types, and added `semguard` rules in `semguard.toml` + `.semguard/rules/`.
 
-## Install via BRAT (Obsidian Desktop, macOS arm64)
+## Install via BRAT (Obsidian Desktop: macOS arm64, Linux arm64/x64, Windows x64)
 
 1. Install and enable the **BRAT** community plugin in Obsidian.
 2. Open **Settings -> BRAT -> Add Beta plugin** and enter `TwistingTwists/remotely-save`.
 3. Disable upstream **Remotely Save** and enable **Remotely Save (Turso)**.
-4. On first load, if `turso.darwin-arm64.node` is not yet present in `.obsidian/plugins/remotely-save-turso/`, the plugin automatically downloads it once from the matching GitHub Release, verifies its SHA-256 digest, saves it locally, and starts immediately (no restart needed). If the binary is already present, startup makes zero network requests.
+4. On first load, if your platform's native Turso binary (`turso.darwin-arm64.node`, `turso.linux-arm64-gnu.node`, `turso.linux-x64-gnu.node`, or `turso.win32-x64-msvc.node`) is not yet present in `.obsidian/plugins/remotely-save-turso/`, `src/tursoBootstrap.ts` automatically downloads it once from the matching GitHub Release, verifies its SHA-256 digest, saves it locally, and starts immediately (no restart needed). If the binary is already present, startup makes zero network requests.
 5. Import your existing S3 credentials under **Settings -> Remotely Save (Turso) -> Import Settings** (accepts upstream `obsidian://remotely-save?func=settings&...` URIs, raw S3 JSON, or obfuscated `data.json`).
 
 ## Build from Source
@@ -27,7 +27,8 @@ The original upstream README is preserved in `README.upstream.md`.
 ```sh
 bun install
 bun test
-bun run build
+bun run build          # current host platform
+bun run build:release  # fetch all 4 Turso 0.8.4 platform binaries & bake all SHA-256 hashes
 ```
 
 Copy `main.js`, `manifest.json`, `styles.css` (and optionally `turso.darwin-arm64.node`) into `<vault>/.obsidian/plugins/remotely-save-turso/`.

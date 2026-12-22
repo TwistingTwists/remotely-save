@@ -13,16 +13,28 @@ const TURSO_RELEASE_TAG = process.env.TURSO_RELEASE_TAG || manifest.version;
 
 const PLATFORM_ADDON_SPECS: ReadonlyArray<{ pkg: string; file: string }> = [
   { pkg: "@tursodatabase/database-darwin-arm64", file: "turso.darwin-arm64.node" },
-  { pkg: "@tursodatabase/database-linux-x64-gnu", file: "turso.linux-x64-gnu.node" },
   { pkg: "@tursodatabase/database-linux-arm64-gnu", file: "turso.linux-arm64-gnu.node" },
+  { pkg: "@tursodatabase/database-linux-x64-gnu", file: "turso.linux-x64-gnu.node" },
   { pkg: "@tursodatabase/database-win32-x64-msvc", file: "turso.win32-x64-msvc.node" },
 ];
+
+const resolveLocalAddonPath = (spec: { pkg: string; file: string }): string | undefined => {
+  const staged = path.join(".turso-addons", spec.file);
+  if (existsSync(staged)) {
+    return staged;
+  }
+  const installed = path.join("node_modules", spec.pkg, spec.file);
+  if (existsSync(installed)) {
+    return installed;
+  }
+  return undefined;
+};
 
 const computeAddonSha256Map = (): Record<string, string> => {
   const map: Record<string, string> = {};
   for (const spec of PLATFORM_ADDON_SPECS) {
-    const p = path.join("node_modules", spec.pkg, spec.file);
-    if (existsSync(p)) {
+    const p = resolveLocalAddonPath(spec);
+    if (p) {
       map[spec.file] = createHash("sha256").update(readFileSync(p)).digest("hex");
     }
   }
@@ -136,10 +148,10 @@ async function runBuild() {
     process.exit(1);
   }
 
-  // Copy native Turso N-API addon for the current host platform beside main.js
+  // Copy all available native Turso N-API addons beside main.js
   for (const spec of PLATFORM_ADDON_SPECS) {
-    const srcAddon = path.join("node_modules", spec.pkg, spec.file);
-    if (existsSync(srcAddon)) {
+    const srcAddon = resolveLocalAddonPath(spec);
+    if (srcAddon) {
       copyFileSync(srcAddon, spec.file);
       console.log(
         `Built main.js and copied ${spec.file} (sha256=${addonSha256Map[spec.file]?.slice(0, 12)}…)`

@@ -8,7 +8,8 @@ import {
   assertValidEntitySize,
   isValidByteSize,
 } from "./baseTypes";
-import { type SqlRow, TursoClient, joinRuntimePath } from "./tursoDriver";
+import type { SqlClient, SqlRow } from "./sqlClient";
+import { TursoClient, joinRuntimePath } from "./tursoDriver";
 
 export const SCHEMA_VERSION = "1";
 export const DEFAULT_DB_FILENAME = "remotely-save.db";
@@ -20,7 +21,7 @@ const PROFILER_MAX_RECORDS_PER_VAULT = 5;
 export interface PrepareDBsOptions {
   dbPath?: string;
   pluginDir?: string;
-  onAddonStatus?: (message: string) => void;
+  addonPath?: string;
 }
 
 /**
@@ -82,9 +83,9 @@ interface FileContentRow extends SqlRow {
 }
 
 const activeDBs = new Set<InternalDBs>();
-const dbClients = new WeakMap<InternalDBs, TursoClient>();
+const dbClients = new WeakMap<InternalDBs, SqlClient>();
 
-function requireClient(db: InternalDBs): TursoClient {
+function requireClient(db: InternalDBs): SqlClient {
   const client = dbClients.get(db);
   if (client === undefined) {
     throw new Error(`Invalid or closed InternalDBs handle for "${db.dbPath}"`);
@@ -214,7 +215,7 @@ function rowToEncryptedEntity(row: PrevSyncRecordRow): EncryptedEntity {
 }
 
 async function getMetaKv(
-  client: TursoClient,
+  client: SqlClient,
   key: string
 ): Promise<string | null> {
   const row = await client.get<MetaKvRow>(
@@ -225,7 +226,7 @@ async function getMetaKv(
 }
 
 async function setMetaKv(
-  client: TursoClient,
+  client: SqlClient,
   key: string,
   value: string
 ): Promise<void> {
@@ -242,10 +243,10 @@ export const prepareDBs = async (
   options?: PrepareDBsOptions
 ): Promise<{ db: InternalDBs; vaultRandomID: string }> => {
   const dbPath = resolveDbPath(vaultBasePath, options);
-  const client = await TursoClient.open({
+  const client: SqlClient = await TursoClient.open({
     dbPath,
     pluginDir: options?.pluginDir,
-    onAddonStatus: options?.onAddonStatus,
+    addonPath: options?.addonPath,
   });
 
   try {
