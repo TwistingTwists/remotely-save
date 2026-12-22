@@ -2,15 +2,19 @@
 import AggregateError from "aggregate-error";
 import PQueue from "p-queue";
 import XRegExp from "xregexp";
-import type {
-  ConflictActionType,
-  EmptyFolderCleanType,
-  Entity,
-  MixedEntity,
-  RemotelySavePluginSettings,
-  SUPPORTED_SERVICES_TYPE,
-  SyncDirectionType,
-  SyncTriggerSourceType,
+import {
+  type ConflictActionType,
+  type EmptyFolderCleanType,
+  type EncryptedEntity,
+  type Entity,
+  type MixedEntity,
+  ProtectModifyAbortError,
+  type RemotelySavePluginSettings,
+  type SUPPORTED_SERVICES_TYPE,
+  type SyncDirectionType,
+  type SyncPlanType,
+  type SyncTriggerSourceType,
+  assertValidEncryptedEntity,
 } from "../../src/baseTypes";
 import { copyFile, copyFileOrFolder, copyFolder } from "../../src/copyLogic";
 import type { FakeFs } from "../../src/fsAll";
@@ -45,10 +49,16 @@ import {
   upsertFileContentHistoryByVaultAndProfile,
 } from "./localdb";
 
-const copyEntityAndFixTimeFormat = (
-  src: Entity,
+export type ProtectModifyPercentageErrorStrFunc = (
+  protectModifyPercentage: number,
+  realModifyDeleteCount: number,
+  allFilesCount: number
+) => string;
+
+const copyEntityAndFixTimeFormat = <T extends Entity>(
+  src: T,
   serviceType: SUPPORTED_SERVICES_TYPE
-) => {
+): T => {
   const result = Object.assign({}, src);
   if (result.mtimeCli !== undefined) {
     if (result.mtimeCli === 0) {
@@ -103,9 +113,9 @@ const copyEntityAndFixTimeFormat = (
  * We can only defer the checking now, because before decryption we don't know whether it's a file or folder.
  * @param remote
  */
-const ensureMTimeOfRemoteEntityValid = (remote: Entity) => {
+const ensureMTimeOfRemoteEntityValid = <T extends Entity>(remote: T): T => {
   if (
-    !remote.key!.endsWith("/") &&
+    !remote.key.endsWith("/") &&
     remote.mtimeCli === undefined &&
     remote.mtimeSvr === undefined
   ) {
@@ -120,6 +130,14 @@ const ensureMTimeOfRemoteEntityValid = (remote: Entity) => {
     }
   }
   return remote;
+};
+
+const ensureSizeOfEntityValid = (
+  entity: Entity,
+  context: string
+): EncryptedEntity => {
+  assertValidEncryptedEntity(entity, context);
+  return entity;
 };
 
 const isInsideObsFolder = (x: string, configDir: string) => {
@@ -354,9 +372,9 @@ export const getSkipItemsByList = (
   return result;
 };
 
-export type SyncPlanType = Record<string, MixedEntity>;
+export type { SyncPlanType };
 
-const ensembleMixedEnties = async (
+export const ensembleMixedEnties = async (
   localEntityList: Entity[],
   prevSyncEntityList: Entity[],
   remoteEntityList: Entity[],
@@ -385,11 +403,14 @@ const ensembleMixedEnties = async (
   // remote has to be first
   let remoteMaySkipCountAndNotConfig = 0;
   for (const remote of remoteEntityList) {
-    const remoteCopied = ensureMTimeOfRemoteEntityValid(
-      copyEntityAndFixTimeFormat(remote, serviceType)
+    const remoteCopied = ensureSizeOfEntityValid(
+      ensureMTimeOfRemoteEntityValid(
+        copyEntityAndFixTimeFormat(remote, serviceType)
+      ),
+      "ensembleMixedEnties.remote"
     );
 
-    const key = remoteCopied.key!;
+    const key = remoteCopied.key;
 
     const skipOrNot = checkIsSkipItemOrNotByName(
       key,
@@ -454,8 +475,11 @@ const ensembleMixedEnties = async (
       }
 
       // TODO: abstraction leaking?
-      const prevSyncCopied = await fsEncrypt.encryptEntity(
-        copyEntityAndFixTimeFormat(prevSync, serviceType)
+      const prevSyncCopied = ensureSizeOfEntityValid(
+        await fsEncrypt.encryptEntity(
+          copyEntityAndFixTimeFormat(prevSync, serviceType)
+        ),
+        "ensembleMixedEnties.prevSync"
       );
       if (finalMappings.hasOwnProperty(key)) {
         finalMappings[key].prevSync = prevSyncCopied;
@@ -500,8 +524,11 @@ const ensembleMixedEnties = async (
     // }
 
     // TODO: abstraction leaking?
-    const localCopied = await fsEncrypt.encryptEntity(
-      copyEntityAndFixTimeFormat(local, serviceType)
+    const localCopied = ensureSizeOfEntityValid(
+      await fsEncrypt.encryptEntity(
+        copyEntityAndFixTimeFormat(local, serviceType)
+      ),
+      "ensembleMixedEnties.local"
     );
     if (finalMappings.hasOwnProperty(key)) {
       finalMappings[key].local = localCopied;
@@ -538,7 +565,7 @@ const ensembleMixedEnties = async (
  * Basically follow the sync algorithm of https://github.com/Jwink3101/syncrclone
  * Also deal with syncDirection which makes it more complicated
  */
-const getSyncPlanInplace = async (
+export const getSyncPlanInplace = async (
   mixedEntityMappings: Record<string, MixedEntity>,
   skipSizeLargerThan: number,
   conflictAction: ConflictActionType,
@@ -568,7 +595,24 @@ const getSyncPlanInplace = async (
     }
     const key = sortedKeys[i];
     const mixedEntry = mixedEntityMappings[key];
-    const { local, prevSync, remote } = mixedEntry;
+    const local =
+      mixedEntry.local !== undefined
+        ? ensureSizeOfEntityValid(mixedEntry.local, "getSyncPlanInplace.local")
+        : undefined;
+    const prevSync =
+      mixedEntry.prevSync !== undefined
+        ? ensureSizeOfEntityValid(
+            mixedEntry.prevSync,
+            "getSyncPlanInplace.prevSync"
+          )
+        : undefined;
+    const remote =
+      mixedEntry.remote !== undefined
+        ? ensureSizeOfEntityValid(
+            mixedEntry.remote,
+            "getSyncPlanInplace.remote"
+          )
+        : undefined;
 
     // console.debug(`getSyncPlanInplace: key=${key}`)
 
@@ -799,7 +843,7 @@ const getSyncPlanInplace = async (
             // If only one compares true (no prev also means it compares False), the other is modified. Backup and sync.
             if (
               skipSizeLargerThan <= 0 ||
-              remote.sizeEnc! <= skipSizeLargerThan
+              remote.sizeEnc <= skipSizeLargerThan
             ) {
               if (
                 syncDirection === "incremental_push_only" ||
@@ -826,7 +870,7 @@ const getSyncPlanInplace = async (
             // If only one compares true (no prev also means it compares False), the other is modified. Backup and sync.
             if (
               skipSizeLargerThan <= 0 ||
-              local.sizeEnc! <= skipSizeLargerThan
+              local.sizeEnc <= skipSizeLargerThan
             ) {
               if (
                 syncDirection === "incremental_pull_only" ||
@@ -874,7 +918,7 @@ const getSyncPlanInplace = async (
                     keptFolder.add(getParentFolder(key));
                   }
                 } else if (conflictAction === "keep_larger") {
-                  if (local.sizeEnc! >= remote.sizeEnc!) {
+                  if (local.sizeEnc >= remote.sizeEnc) {
                     mixedEntry.decisionBranch = 13;
                     mixedEntry.decision = "conflict_created_then_keep_local";
                     mixedEntry.change = true;
@@ -936,7 +980,7 @@ const getSyncPlanInplace = async (
                     keptFolder.add(getParentFolder(key));
                   }
                 } else if (conflictAction === "keep_larger") {
-                  if (local.sizeEnc! >= remote.sizeEnc!) {
+                  if (local.sizeEnc >= remote.sizeEnc) {
                     mixedEntry.decisionBranch = 18;
                     mixedEntry.decision = "conflict_modified_then_keep_local";
                     mixedEntry.change = true;
@@ -992,7 +1036,7 @@ const getSyncPlanInplace = async (
           // if B is not in the previous list, B is new
           if (
             skipSizeLargerThan <= 0 ||
-            remote.sizeEnc! <= skipSizeLargerThan
+            remote.sizeEnc <= skipSizeLargerThan
           ) {
             if (
               syncDirection === "incremental_push_only" ||
@@ -1046,7 +1090,7 @@ const getSyncPlanInplace = async (
           // if B is in the previous list and MODIFIED, B has been deleted by A but modified by B
           if (
             skipSizeLargerThan <= 0 ||
-            remote.sizeEnc! <= skipSizeLargerThan
+            remote.sizeEnc <= skipSizeLargerThan
           ) {
             if (
               syncDirection === "incremental_push_only" ||
@@ -1075,7 +1119,7 @@ const getSyncPlanInplace = async (
 
         if (prevSync === undefined) {
           // if A is not in the previous list, A is new
-          if (skipSizeLargerThan <= 0 || local.sizeEnc! <= skipSizeLargerThan) {
+          if (skipSizeLargerThan <= 0 || local.sizeEnc <= skipSizeLargerThan) {
             if (
               syncDirection === "incremental_pull_only" ||
               syncDirection === "incremental_pull_and_delete_only"
@@ -1146,7 +1190,7 @@ const getSyncPlanInplace = async (
           }
         } else {
           // if A is in the previous list and MODIFIED, A has been deleted by B but modified by A
-          if (skipSizeLargerThan <= 0 || local.sizeEnc! <= skipSizeLargerThan) {
+          if (skipSizeLargerThan <= 0 || local.sizeEnc <= skipSizeLargerThan) {
             if (
               syncDirection === "incremental_pull_only" ||
               syncDirection === "incremental_pull_and_delete_only"
@@ -1210,13 +1254,13 @@ const getSyncPlanInplace = async (
       generateTime: currTime,
       generateTimeFmt: currTimeFmt,
       service: settings.serviceType,
-      concurrency: settings.concurrency,
+      concurrency: settings.concurrency ?? 5,
       hasPassword: settings.password !== "",
-      syncConfigDir: settings.syncConfigDir,
-      syncBookmarks: settings.syncBookmarks,
-      syncUnderscoreItems: settings.syncUnderscoreItems,
-      skipSizeLargerThan: settings.skipSizeLargerThan,
-      protectModifyPercentage: settings.protectModifyPercentage,
+      syncConfigDir: settings.syncConfigDir ?? false,
+      syncBookmarks: settings.syncBookmarks ?? false,
+      syncUnderscoreItems: settings.syncUnderscoreItems ?? false,
+      skipSizeLargerThan: settings.skipSizeLargerThan ?? -1,
+      protectModifyPercentage: settings.protectModifyPercentage ?? 50,
       conflictAction: conflictAction,
       syncDirection: syncDirection,
       triggerSource: triggerSource,
@@ -1234,7 +1278,7 @@ const getSyncPlanInplace = async (
   return mixedEntityMappings;
 };
 
-const splitFourStepsOnEntityMappings = (
+export const splitFourStepsOnEntityMappings = (
   mixedEntityMappings: Record<string, MixedEntity>
 ) => {
   type StepArrayType = MixedEntity[] | undefined | null;
@@ -1376,10 +1420,10 @@ const splitFourStepsOnEntityMappings = (
   };
 };
 
-const fullfillMTimeOfRemoteEntityInplace = (
-  remote: Entity,
+const fullfillMTimeOfRemoteEntityInplace = <T extends Entity>(
+  remote: T,
   mtimeCli?: number
-) => {
+): T => {
   // TODO:
   // on 20240405, we find that dropbox's mtimeCli is not updated
   // if the content is not updated even the time is updated...
@@ -1722,7 +1766,7 @@ export const doActualSync = async (
   profileID: string,
   concurrency: number,
   protectModifyPercentage: number,
-  getProtectModifyPercentageErrorStrFunc: any,
+  getProtectModifyPercentageErrorStrFunc: ProtectModifyPercentageErrorStrFunc,
   db: InternalDBs,
   profiler: Profiler | undefined,
   conflictAction: ConflictActionType,
@@ -1785,7 +1829,17 @@ export const doActualSync = async (
 
       profiler?.insert("doActualSync: error branch");
       profiler?.removeIndent();
-      throw Error(errorStr);
+      throw new ProtectModifyAbortError(errorStr, {
+        protectModifyPercentage,
+        realModifyDeleteCount,
+        allFilesCount,
+        realTotalCount,
+        percent: Number(
+          ((100 * realModifyDeleteCount) / allFilesCount).toFixed(1)
+        ),
+        mixedEntityMappings,
+        triggerSource,
+      });
     }
   }
 
@@ -1918,7 +1972,7 @@ export async function syncer(
   settings: RemotelySavePluginSettings,
   pluginVersion: string,
   configSaver: () => Promise<any>,
-  getProtectModifyPercentageErrorStrFunc: any,
+  getProtectModifyPercentageErrorStrFunc: ProtectModifyPercentageErrorStrFunc,
   markIsSyncingFunc: (isSyncing: boolean) => void,
   notifyFunc?: (s: SyncTriggerSourceType, step: number) => Promise<any>,
   errNotifyFunc?: (s: SyncTriggerSourceType, error: Error) => Promise<any>,
