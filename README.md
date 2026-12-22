@@ -14,7 +14,15 @@ The original upstream README is preserved in `README.upstream.md`.
 - **S3 credential migration:** Accepts upstream `obsidian://remotely-save?func=settings&...` URIs, `obsidian://remotely-save-turso?...` URIs, raw S3 JSON, and obfuscated upstream `data.json` in **Import Settings**, normalizing `remotePrefix` and trimming `ignorePaths`.
 - **Pure Bun + TypeScript 7 build & onion-layer guardrails:** Replaced `webpack`/`esbuild` with `build.ts` (`Bun.build`) and `bun test`, tightened `EncryptedEntity` boundary types, and added `semguard` rules in `semguard.toml` + `.semguard/rules/`.
 
-## Build & Install (Obsidian Desktop, macOS arm64)
+## Install via BRAT (Obsidian Desktop, macOS arm64)
+
+1. Install and enable the **BRAT** community plugin in Obsidian.
+2. Open **Settings -> BRAT -> Add Beta plugin** and enter `TwistingTwists/remotely-save`.
+3. Disable upstream **Remotely Save** and enable **Remotely Save (Turso)**.
+4. On first load, if `turso.darwin-arm64.node` is not yet present in `.obsidian/plugins/remotely-save-turso/`, the plugin automatically downloads it once from the matching GitHub Release, verifies its SHA-256 digest, saves it locally, and starts immediately (no restart needed). If the binary is already present, startup makes zero network requests.
+5. Import your existing S3 credentials under **Settings -> Remotely Save (Turso) -> Import Settings** (accepts upstream `obsidian://remotely-save?func=settings&...` URIs, raw S3 JSON, or obfuscated `data.json`).
+
+## Build from Source
 
 ```sh
 bun install
@@ -22,4 +30,4 @@ bun test
 bun run build
 ```
 
-Copy `main.js`, `manifest.json`, `styles.css`, and `turso.darwin-arm64.node` into `<vault>/.obsidian/plugins/remotely-save-turso/`, disable upstream Remotely Save, enable **Remotely Save (Turso)**, and import your S3 settings under **Settings -> Remotely Save (Turso) -> Import Settings**.
+Copy `main.js`, `manifest.json`, `styles.css` (and optionally `turso.darwin-arm64.node`) into `<vault>/.obsidian/plugins/remotely-save-turso/`.

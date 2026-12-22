@@ -20,6 +20,7 @@ const PROFILER_MAX_RECORDS_PER_VAULT = 5;
 export interface PrepareDBsOptions {
   dbPath?: string;
   pluginDir?: string;
+  onAddonStatus?: (message: string) => void;
 }
 
 /**
@@ -244,6 +245,7 @@ export const prepareDBs = async (
   const client = await TursoClient.open({
     dbPath,
     pluginDir: options?.pluginDir,
+    onAddonStatus: options?.onAddonStatus,
   });
 
   try {

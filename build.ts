@@ -1,8 +1,33 @@
-import { copyFileSync, existsSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { copyFileSync, existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import type { BunPlugin } from "bun";
 
 const prod = process.argv.includes("--production");
+const manifest = JSON.parse(readFileSync("manifest.json", "utf8")) as {
+  version: string;
+};
+const TURSO_RELEASE_REPO =
+  process.env.TURSO_RELEASE_REPO || "TwistingTwists/remotely-save";
+const TURSO_RELEASE_TAG = process.env.TURSO_RELEASE_TAG || manifest.version;
+
+const PLATFORM_ADDON_SPECS: ReadonlyArray<{ pkg: string; file: string }> = [
+  { pkg: "@tursodatabase/database-darwin-arm64", file: "turso.darwin-arm64.node" },
+  { pkg: "@tursodatabase/database-linux-x64-gnu", file: "turso.linux-x64-gnu.node" },
+  { pkg: "@tursodatabase/database-linux-arm64-gnu", file: "turso.linux-arm64-gnu.node" },
+  { pkg: "@tursodatabase/database-win32-x64-msvc", file: "turso.win32-x64-msvc.node" },
+];
+
+const computeAddonSha256Map = (): Record<string, string> => {
+  const map: Record<string, string> = {};
+  for (const spec of PLATFORM_ADDON_SPECS) {
+    const p = path.join("node_modules", spec.pkg, spec.file);
+    if (existsSync(p)) {
+      map[spec.file] = createHash("sha256").update(readFileSync(p)).digest("hex");
+    }
+  }
+  return map;
+};
 
 const envDefine = (name: string): string => JSON.stringify(process.env[name] ?? "");
 
@@ -63,6 +88,7 @@ Remotely Save (Turso) - Obsidian Desktop Plugin
 `;
 
 async function runBuild() {
+  const addonSha256Map = computeAddonSha256Map();
   const result = await Bun.build({
     entrypoints: ["./src/main.ts"],
     outdir: ".",
@@ -96,6 +122,9 @@ async function runBuild() {
       "process.env.NODE_DEBUG": "undefined",
       "process.env.DEBUG": "undefined",
       "globalThis.process.versions": "undefined",
+      "globalThis.__TURSO_RELEASE_REPO__": JSON.stringify(TURSO_RELEASE_REPO),
+      "globalThis.__TURSO_RELEASE_TAG__": JSON.stringify(TURSO_RELEASE_TAG),
+      "globalThis.__TURSO_ADDON_SHA256_MAP__": JSON.stringify(addonSha256Map),
     },
     plugins: [inlineWorkerPlugin, svgTextPlugin],
   });
@@ -108,15 +137,14 @@ async function runBuild() {
   }
 
   // Copy native Turso N-API addon for the current host platform beside main.js
-  const platformArch = `${process.platform}-${process.arch}`;
-  const addonName = `turso.${platformArch}.node`;
-  const addonPkg = `@tursodatabase/database-${platformArch}`;
-  const srcAddon = path.join("node_modules", addonPkg, addonName);
-  if (existsSync(srcAddon)) {
-    copyFileSync(srcAddon, addonName);
-    console.log(`Built main.js and copied ${addonName}`);
-  } else {
-    console.warn(`Built main.js (native addon ${srcAddon} not found for ${platformArch})`);
+  for (const spec of PLATFORM_ADDON_SPECS) {
+    const srcAddon = path.join("node_modules", spec.pkg, spec.file);
+    if (existsSync(srcAddon)) {
+      copyFileSync(srcAddon, spec.file);
+      console.log(
+        `Built main.js and copied ${spec.file} (sha256=${addonSha256Map[spec.file]?.slice(0, 12)}…)`
+      );
+    }
   }
 }
 

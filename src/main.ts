@@ -1873,14 +1873,33 @@ export default class RemotelySavePlugin extends Plugin {
     profileID: string
   ) {
     const pluginDir = this.getPluginDir(vaultBasePath);
-    const { db, vaultRandomID } = await prepareDBs(
-      vaultBasePath,
-      vaultRandomIDFromOldConfigFile,
-      profileID,
-      { pluginDir }
-    );
-    this.db = db;
-    this.vaultRandomID = vaultRandomID;
+    let setupNotice: Notice | undefined;
+    try {
+      const { db, vaultRandomID } = await prepareDBs(
+        vaultBasePath,
+        vaultRandomIDFromOldConfigFile,
+        profileID,
+        {
+          pluginDir,
+          onAddonStatus: (msg) => {
+            if (setupNotice === undefined) {
+              setupNotice = new Notice(msg, 0);
+            } else {
+              setupNotice.setMessage(msg);
+            }
+          },
+        }
+      );
+      this.db = db;
+      this.vaultRandomID = vaultRandomID;
+      if (setupNotice !== undefined) {
+        const noticeToHide = setupNotice;
+        window.setTimeout(() => noticeToHide.hide(), 3500);
+      }
+    } catch (err) {
+      setupNotice?.hide();
+      throw err;
+    }
   }
 
   enableAutoSyncIfSet() {
