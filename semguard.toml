@@ -1,0 +1,22 @@
+# semguard: onion architecture and boundary rules for remotely-save (Turso).
+
+[project]
+id = "remotely-save-turso"
+
+[files]
+exclude = ["main.js", "dist/**", "node_modules/**"]
+
+[rules]
+# Built-in packs are run on demand; project-level `semguard check` enforces our
+# onion architecture and Turso storage boundaries with zero false-positive noise
+# from untouched upstream provider files.
+packs = []
+dir = ".semguard/rules"
+warn = []
+deny = [
+  "onion-layer-order",
+  "no-localforage",
+  "turso-driver-boundary",
+  "sync-abort-modal-isolation",
+]
+off = []

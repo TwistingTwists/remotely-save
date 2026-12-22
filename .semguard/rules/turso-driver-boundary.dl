@@ -1,0 +1,26 @@
+% Turso driver isolation: `src/tursoDriver.ts` stays framework- and domain-free,
+% and only Layer 2 storage (`src/localdb.ts`, `pro/src/localdb.ts`) may import it in production code.
+forbidden_driver_dep("src/localdb.ts").
+forbidden_driver_dep("pro/src/localdb.ts").
+forbidden_driver_dep("src/baseTypes.ts").
+forbidden_driver_dep("obsidian").
+
+allowed_driver_importer("src/localdb.ts").
+allowed_driver_importer("pro/src/localdb.ts").
+
+driver_leaks_dep("src/tursoDriver.ts", Target, Line) :-
+  forbidden_driver_dep(Target),
+  ts:import("src/tursoDriver.ts", _, Target, _, Line).
+
+prod_file(File) :- ts:file(File), startsWith(File, "src/").
+prod_file(File) :- ts:file(File), startsWith(File, "pro/src/").
+
+unauthorized_driver_import(File, "src/tursoDriver.ts", Line) :-
+  prod_file(File),
+  !allowed_driver_importer(File),
+  ts:import(File, _, "src/tursoDriver.ts", _, Line).
+
+violation(File, Target, Line) :- driver_leaks_dep(File, Target, Line).
+violation(File, Target, Line) :- unauthorized_driver_import(File, Target, Line).
+
+violation(File, Target, Line)

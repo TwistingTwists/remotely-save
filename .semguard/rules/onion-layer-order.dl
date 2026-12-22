@@ -1,0 +1,31 @@
+% Onion architecture layer order: lower layers never import higher layers, and
+% Layers 0 and 1 never import `obsidian`.
+layer("src/baseTypes.ts", 0).
+layer("src/fsS3Helpers.ts", 1).
+layer("src/syncAbortAnalyzer.ts", 1).
+layer("src/tursoDriver.ts", 2).
+layer("src/localdb.ts", 2).
+layer("pro/src/localdb.ts", 2).
+layer("src/fsS3.ts", 2).
+layer("src/fsEncrypt.ts", 2).
+layer("pro/src/sync.ts", 3).
+layer("src/syncAbortModal.ts", 4).
+layer("src/importExport.ts", 4).
+layer("src/main.ts", 4).
+layer("src/settings.ts", 4).
+
+upward_import(File, Target, Line) :-
+  layer(File, FromL),
+  layer(Target, ToL),
+  FromL < ToL,
+  ts:import(File, _, Target, _, Line).
+
+pure_imports_obsidian(File, "obsidian", Line) :-
+  layer(File, L),
+  L <= 1,
+  ts:import(File, _, "obsidian", _, Line).
+
+violation(File, Target, Line) :- upward_import(File, Target, Line).
+violation(File, Target, Line) :- pure_imports_obsidian(File, Target, Line).
+
+violation(File, Target, Line)

@@ -1,0 +1,10 @@
+% SyncAbortInvestigationModal stays a pure view over SyncAbortReport with injected callbacks:
+% it never imports plugin orchestration, settings, storage, or the sync engine.
+forbidden_modal_dep("src/main.ts").
+forbidden_modal_dep("src/settings.ts").
+forbidden_modal_dep("src/localdb.ts").
+forbidden_modal_dep("pro/src/localdb.ts").
+forbidden_modal_dep("src/tursoDriver.ts").
+forbidden_modal_dep("pro/src/sync.ts").
+
+ts:import("src/syncAbortModal.ts", _, Target, _, Line), forbidden_modal_dep(Target)
