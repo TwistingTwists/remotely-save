@@ -2004,7 +2004,8 @@ export async function syncer(
     step: number,
     everythingOk: boolean
   ) => any,
-  callbackSyncProcess?: any
+  callbackSyncProcess?: any,
+  onPlanReady?: (plan: SyncPlanType) => void | Promise<void>
 ) {
   console.info(`startting sync.`);
   markIsSyncingFunc(true);
@@ -2135,6 +2136,7 @@ export async function syncer(
       vaultRandomID,
       settings.serviceType
     );
+    await onPlanReady?.(mixedEntityMappings);
     profiler?.insert("finish writing sync plan");
     profiler?.insert(`finish step${step} (make plan)`);
 

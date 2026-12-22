@@ -600,3 +600,30 @@
   gap: 8px;
   padding-top: 4px;
 }
+
+.rs-settings-search-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0 12px;
+  margin-bottom: 10px;
+  background: var(--background-primary);
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.rs-settings-search-input {
+  flex: 1 1 260px;
+}
+
+.rs-settings-search-count {
+  font-size: 0.82em;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.rs-search-hidden {
+  display: none !important;
+}

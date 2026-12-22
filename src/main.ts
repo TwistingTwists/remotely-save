@@ -116,6 +116,14 @@ import { RemotelySaveSettingTab } from "./settings";
 import { type SyncAbortReport, analyzeSyncPlan } from "./syncAbortAnalyzer";
 import { SyncAbortInvestigationModal } from "./syncAbortModal";
 import { SyncAlgoV3Modal } from "./syncAlgoV3Notice";
+import {
+  type SyncRunSummary,
+  formatFileProgressMessage,
+  formatStatusBarStage,
+  formatSyncStageMessage,
+  formatSyncSummaryLine,
+  summarizeSyncPlan,
+} from "./syncProgress";
 
 const DEFAULT_SETTINGS: RemotelySavePluginSettings = {
   s3: DEFAULT_S3_CONFIG,
@@ -237,6 +245,8 @@ export default class RemotelySavePlugin extends Plugin {
   appContainerObserver?: MutationObserver;
   lastProtectAbortError?: ProtectModifyAbortError;
   syncPlanClearTimeoutID?: number;
+  activeProgressNotice?: Notice;
+  progressNoticeHideTimeoutID?: number;
   isUnloaded = false;
 
   async syncRun(triggerSource: SyncTriggerSourceType = "manual") {
@@ -291,6 +301,48 @@ export default class RemotelySavePlugin extends Plugin {
       return res;
     };
 
+    const syncStartMs = Date.now();
+    let syncPlanSummary: SyncRunSummary | undefined = undefined;
+    let lastProgressPaintMs = 0;
+    let hadError = false;
+    const showLiveToast = triggerSource === "manual" || triggerSource === "dry";
+
+    const clearProgressNotice = () => {
+      if (this.progressNoticeHideTimeoutID !== undefined) {
+        window.clearTimeout(this.progressNoticeHideTimeoutID);
+        this.progressNoticeHideTimeoutID = undefined;
+      }
+      if (this.activeProgressNotice !== undefined) {
+        this.activeProgressNotice.hide();
+        this.activeProgressNotice = undefined;
+      }
+    };
+
+    const setProgressToast = (msg: string, force = false) => {
+      if (!showLiveToast) {
+        return;
+      }
+      const now = Date.now();
+      if (!force && now - lastProgressPaintMs < 80) {
+        return;
+      }
+      lastProgressPaintMs = now;
+      if (this.activeProgressNotice === undefined) {
+        this.activeProgressNotice = new Notice(msg, 0);
+      } else {
+        this.activeProgressNotice.setMessage(msg);
+      }
+    };
+
+    const setStatusBarProgress = (text: string) => {
+      if (
+        this.settings.enableStatusBarInfo &&
+        this.statusBarElement !== undefined
+      ) {
+        this.statusBarElement.setText(text);
+      }
+    };
+
     const getNotice = (
       s: SyncTriggerSourceType,
       msg: string,
@@ -302,106 +354,56 @@ export default class RemotelySavePlugin extends Plugin {
     };
 
     const notifyFunc = async (s: SyncTriggerSourceType, step: number) => {
-      switch (step) {
-        case 0:
-          if (s === "dry") {
-            if (this.settings.currLogLevel === "info") {
-              getNotice(s, t("syncrun_shortstep0"));
-            } else {
-              getNotice(s, t("syncrun_step0"));
-            }
-          }
+      if (step === 8) {
+        if (hadError) {
+          clearProgressNotice();
+          return;
+        }
+        const summaryLine = formatSyncSummaryLine(
+          syncPlanSummary,
+          Date.now() - syncStartMs,
+          s === "dry"
+        );
+        if (showLiveToast) {
+          setProgressToast(summaryLine, true);
+          this.progressNoticeHideTimeoutID = window.setTimeout(() => {
+            clearProgressNotice();
+          }, 4500);
+        }
+        return;
+      }
 
-          break;
+      if (step >= 1 && step <= 7) {
+        setProgressToast(
+          formatSyncStageMessage(step, this.settings.serviceType, s),
+          true
+        );
+        setStatusBarProgress(
+          formatStatusBarStage(step, this.settings.serviceType)
+        );
+      }
+    };
 
-        case 1:
-          if (this.settings.currLogLevel === "info") {
-            getNotice(
-              s,
-              t("syncrun_shortstep1", {
-                serviceType: this.settings.serviceType,
-              })
-            );
-          } else {
-            getNotice(
-              s,
-              t("syncrun_step1", {
-                serviceType: this.settings.serviceType,
-              })
-            );
-          }
-          break;
-
-        case 2:
-          if (this.settings.currLogLevel === "info") {
-            // pass
-          } else {
-            getNotice(s, t("syncrun_step2"));
-          }
-          break;
-
-        case 3:
-          if (this.settings.currLogLevel === "info") {
-            // pass
-          } else {
-            getNotice(s, t("syncrun_step3"));
-          }
-          break;
-
-        case 4:
-          if (this.settings.currLogLevel === "info") {
-            // pass
-          } else {
-            getNotice(s, t("syncrun_step4"));
-          }
-          break;
-
-        case 5:
-          if (this.settings.currLogLevel === "info") {
-            // pass
-          } else {
-            getNotice(s, t("syncrun_step5"));
-          }
-          break;
-
-        case 6:
-          if (this.settings.currLogLevel === "info") {
-            // pass
-          } else {
-            getNotice(s, t("syncrun_step6"));
-          }
-          break;
-
-        case 7:
-          if (s === "dry") {
-            if (this.settings.currLogLevel === "info") {
-              getNotice(s, t("syncrun_shortstep2skip"));
-            } else {
-              getNotice(s, t("syncrun_step7skip"));
-            }
-          } else {
-            if (this.settings.currLogLevel === "info") {
-              // pass
-            } else {
-              getNotice(s, t("syncrun_step7"));
-            }
-          }
-          break;
-
-        case 8:
-          if (this.settings.currLogLevel === "info") {
-            getNotice(s, t("syncrun_shortstep2"));
-          } else {
-            getNotice(s, t("syncrun_step8"));
-          }
-          break;
-
-        default:
-          throw Error(`unknown step=${step} for showing notice`);
+    const onPlanReady = (plan: SyncPlanType) => {
+      syncPlanSummary = summarizeSyncPlan(plan);
+      const changed =
+        syncPlanSummary.uploaded +
+        syncPlanSummary.createdLocal +
+        syncPlanSummary.downloaded +
+        syncPlanSummary.createdRemote +
+        syncPlanSummary.deletedLocal +
+        syncPlanSummary.deletedRemote;
+      if (changed > 0 && triggerSource !== "dry") {
+        setProgressToast(
+          `Plan ready: ${changed} file(s) to sync (${syncPlanSummary.equal} equal)…`,
+          true
+        );
       }
     };
 
     const errNotifyFunc = async (s: SyncTriggerSourceType, error: Error) => {
+      hadError = true;
+      clearProgressNotice();
       console.error(error);
       if (error instanceof ProtectModifyAbortError) {
         this.lastProtectAbortError = error;
@@ -491,6 +493,24 @@ export default class RemotelySavePlugin extends Plugin {
         decision,
         triggerSource
       );
+      if (realTotalCount > 0 && decision !== "equal") {
+        setProgressToast(
+          formatFileProgressMessage(
+            realCounter,
+            realTotalCount,
+            pathName,
+            decision
+          )
+        );
+        setStatusBarProgress(
+          formatStatusBarStage(
+            7,
+            this.settings.serviceType,
+            realCounter,
+            realTotalCount
+          )
+        );
+      }
     };
 
     if (this.isSyncing) {
@@ -531,7 +551,8 @@ export default class RemotelySavePlugin extends Plugin {
       errNotifyFunc,
       ribboonFunc,
       statusBarFunc,
-      callbackSyncProcess
+      callbackSyncProcess,
+      onPlanReady
     );
 
     fsEncrypt.closeResources();
@@ -1386,6 +1407,14 @@ export default class RemotelySavePlugin extends Plugin {
     if (this.syncPlanClearTimeoutID !== undefined) {
       window.clearTimeout(this.syncPlanClearTimeoutID);
       this.syncPlanClearTimeoutID = undefined;
+    }
+    if (this.progressNoticeHideTimeoutID !== undefined) {
+      window.clearTimeout(this.progressNoticeHideTimeoutID);
+      this.progressNoticeHideTimeoutID = undefined;
+    }
+    if (this.activeProgressNotice !== undefined) {
+      this.activeProgressNotice.hide();
+      this.activeProgressNotice = undefined;
     }
     this.syncRibbon = undefined;
     if (this.appContainerObserver !== undefined) {

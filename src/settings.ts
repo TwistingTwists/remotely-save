@@ -839,7 +839,24 @@ export class RemotelySaveSettingTab extends PluginSettingTab {
       return this.plugin.i18n.t(x, vars);
     };
 
-    containerEl.createEl("h1", { text: "Remotely Save" });
+    containerEl.createEl("h1", { text: this.plugin.manifest.name });
+
+    const searchBar = containerEl.createDiv({ cls: "rs-settings-search-bar" });
+    const searchInput = searchBar.createEl("input", {
+      type: "search",
+      cls: "rs-settings-search-input",
+      placeholder:
+        "Search settings (e.g. debug, abort, s3, prefix, ignore, status bar, import)...",
+    });
+    const searchCountEl = searchBar.createSpan({
+      cls: "rs-settings-search-count",
+    });
+    const searchClearBtn = searchBar.createEl("button", {
+      type: "button",
+      cls: "rs-settings-search-clear",
+      text: "Clear",
+    });
+    searchClearBtn.style.display = "none";
 
     //////////////////////////////////////////////////
     // below for service chooser (part 1/2)
@@ -3025,6 +3042,96 @@ export class RemotelySaveSettingTab extends PluginSettingTab {
           this.plugin.unload();
         });
       });
+    const filterSettings = () => {
+      const rawQuery = searchInput.value.trim().toLowerCase();
+      const tokens = rawQuery === "" ? [] : rawQuery.split(/\s+/);
+      searchClearBtn.style.display = tokens.length > 0 ? "" : "none";
+
+      let totalVisiblePool = 0;
+      let matchedCount = 0;
+
+      const sections = Array.from(containerEl.children).filter(
+        (child): child is HTMLElement =>
+          child instanceof HTMLElement &&
+          child.tagName === "DIV" &&
+          !child.classList.contains("rs-settings-search-bar")
+      );
+
+      for (const section of sections) {
+        const isServiceHidden = Array.from(section.classList).some((cls) =>
+          cls.endsWith("-hide")
+        );
+        if (isServiceHidden) {
+          section.classList.remove("rs-search-hidden");
+          continue;
+        }
+
+        const sectionHeading =
+          section.querySelector("h2, h3")?.textContent?.toLowerCase() ?? "";
+        const settingItems = Array.from(
+          section.querySelectorAll<HTMLElement>(".setting-item")
+        );
+        const descBlocks = Array.from(
+          section.querySelectorAll<HTMLElement>(".settings-long-desc")
+        );
+
+        let sectionMatched = 0;
+        for (const item of settingItems) {
+          const isItemHiddenByLogic = Array.from(item.classList).some((cls) =>
+            cls.endsWith("-hide")
+          );
+          if (isItemHiddenByLogic) {
+            item.classList.remove("rs-search-hidden");
+            continue;
+          }
+          totalVisiblePool += 1;
+          if (tokens.length === 0) {
+            item.classList.remove("rs-search-hidden");
+            sectionMatched += 1;
+            matchedCount += 1;
+            continue;
+          }
+          const haystack = `${sectionHeading} ${item.textContent ?? ""}`.toLowerCase();
+          const ok = tokens.every((tok) => haystack.includes(tok));
+          item.classList.toggle("rs-search-hidden", !ok);
+          if (ok) {
+            sectionMatched += 1;
+            matchedCount += 1;
+          }
+        }
+
+        for (const desc of descBlocks) {
+          desc.classList.toggle("rs-search-hidden", tokens.length > 0);
+        }
+
+        section.classList.toggle(
+          "rs-search-hidden",
+          tokens.length > 0 && sectionMatched === 0
+        );
+      }
+
+      searchCountEl.setText(
+        tokens.length > 0
+          ? `${matchedCount} / ${totalVisiblePool} settings`
+          : `${totalVisiblePool} settings`
+      );
+    };
+
+    searchInput.addEventListener("input", filterSettings);
+    searchInput.addEventListener("keydown", (evt) => {
+      if (evt.key === "Escape" && searchInput.value !== "") {
+        evt.stopPropagation();
+        searchInput.value = "";
+        filterSettings();
+      }
+    });
+    searchClearBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      filterSettings();
+      searchInput.focus();
+    });
+
+    filterSettings();
   }
 
   hide() {
