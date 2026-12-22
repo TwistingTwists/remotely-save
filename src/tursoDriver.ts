@@ -150,22 +150,18 @@ function getBuildBootstrapDefaults(): {
   releaseTag: string;
   sha256Map: Record<string, string>;
 } {
-  const g = globalThis as NodeRuntimeGlobal;
   const releaseRepo =
-    g.__TURSO_RELEASE_REPO__ ??
-    (typeof __TURSO_RELEASE_REPO__ !== "undefined"
+    typeof __TURSO_RELEASE_REPO__ !== "undefined"
       ? __TURSO_RELEASE_REPO__
-      : "TwistingTwists/remotely-save");
+      : "TwistingTwists/remotely-save";
   const releaseTag =
-    g.__TURSO_RELEASE_TAG__ ??
-    (typeof __TURSO_RELEASE_TAG__ !== "undefined"
+    typeof __TURSO_RELEASE_TAG__ !== "undefined"
       ? __TURSO_RELEASE_TAG__
-      : "0.5.25-turso.1");
+      : "0.5.25-turso.1";
   const sha256Map =
-    g.__TURSO_ADDON_SHA256_MAP__ ??
-    (typeof __TURSO_ADDON_SHA256_MAP__ !== "undefined"
+    typeof __TURSO_ADDON_SHA256_MAP__ !== "undefined"
       ? __TURSO_ADDON_SHA256_MAP__
-      : {});
+      : {};
   return { releaseRepo, releaseTag, sha256Map };
 }
 

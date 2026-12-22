@@ -122,9 +122,9 @@ async function runBuild() {
       "process.env.NODE_DEBUG": "undefined",
       "process.env.DEBUG": "undefined",
       "globalThis.process.versions": "undefined",
-      "globalThis.__TURSO_RELEASE_REPO__": JSON.stringify(TURSO_RELEASE_REPO),
-      "globalThis.__TURSO_RELEASE_TAG__": JSON.stringify(TURSO_RELEASE_TAG),
-      "globalThis.__TURSO_ADDON_SHA256_MAP__": JSON.stringify(addonSha256Map),
+      __TURSO_RELEASE_REPO__: JSON.stringify(TURSO_RELEASE_REPO),
+      __TURSO_RELEASE_TAG__: JSON.stringify(TURSO_RELEASE_TAG),
+      __TURSO_ADDON_SHA256_MAP__: JSON.stringify(addonSha256Map),
     },
     plugins: [inlineWorkerPlugin, svgTextPlugin],
   });
