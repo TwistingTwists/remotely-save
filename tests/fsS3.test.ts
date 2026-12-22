@@ -288,29 +288,37 @@ describe("fsS3Helpers: fromS3ObjectToEntity", () => {
     expect(parseStrongS3ETag('"not-an-md5"')).toBeUndefined();
   });
 
-  it("verifies single-part and multipart S3 ETag matches against local bytes", () => {
+  it("verifies single-part and multipart S3 ETag matches against local bytes", async () => {
     const content = new TextEncoder().encode("hello turso obsidian sync!");
-    const expectedSingle = `"${computeS3CompatibleETag(content, null)}"`;
-    expect(doesLocalContentMatchS3ETag(content, expectedSingle)).toBe(true);
+    const expectedSingle = `"${await computeS3CompatibleETag(content, null)}"`;
+    expect(await doesLocalContentMatchS3ETag(content, expectedSingle)).toBe(
+      true
+    );
 
     // 1-byte modification of exact same length must fail
     const modified = new TextEncoder().encode("hello turso obsidian sync?");
     expect(modified.byteLength).toBe(content.byteLength);
-    expect(doesLocalContentMatchS3ETag(modified, expectedSingle)).toBe(false);
+    expect(await doesLocalContentMatchS3ETag(modified, expectedSingle)).toBe(
+      false
+    );
 
     // Weak ETag must never match
-    expect(doesLocalContentMatchS3ETag(content, `W/${expectedSingle}`)).toBe(
-      false
-    );
+    expect(
+      await doesLocalContentMatchS3ETag(content, `W/${expectedSingle}`)
+    ).toBe(false);
 
     // Multipart ETag with 10-byte chunks (26 bytes -> 3 parts)
-    const expectedMulti = `"${computeS3CompatibleETag(content, 3, 10)}"`;
+    const expectedMulti = `"${await computeS3CompatibleETag(content, 3, 10)}"`;
     expect(expectedMulti.endsWith('-3"')).toBe(true);
-    expect(doesLocalContentMatchS3ETag(content, expectedMulti, 10)).toBe(true);
-    expect(doesLocalContentMatchS3ETag(modified, expectedMulti, 10)).toBe(
-      false
-    );
+    expect(
+      await doesLocalContentMatchS3ETag(content, expectedMulti, 10)
+    ).toBe(true);
+    expect(
+      await doesLocalContentMatchS3ETag(modified, expectedMulti, 10)
+    ).toBe(false);
     // Wrong chunk size mismatch must fail safely
-    expect(doesLocalContentMatchS3ETag(content, expectedMulti, 16)).toBe(false);
+    expect(
+      await doesLocalContentMatchS3ETag(content, expectedMulti, 16)
+    ).toBe(false);
   });
 });

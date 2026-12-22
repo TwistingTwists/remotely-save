@@ -36,8 +36,19 @@ for (const spec of PLATFORMS) {
   if (!metaResp.ok) {
     throw new Error(`Failed to fetch npm metadata for ${spec.pkg}@${TURSO_VERSION}: HTTP ${metaResp.status}`);
   }
-  const meta = (await metaResp.json()) as { dist?: { tarball?: string } };
-  const tarballUrl = meta.dist?.tarball;
+  const rawMeta: unknown = await metaResp.json();
+  let tarballUrl: string | undefined;
+  if (
+    typeof rawMeta === "object" &&
+    rawMeta !== null &&
+    "dist" in rawMeta &&
+    typeof rawMeta.dist === "object" &&
+    rawMeta.dist !== null &&
+    "tarball" in rawMeta.dist &&
+    typeof rawMeta.dist.tarball === "string"
+  ) {
+    tarballUrl = rawMeta.dist.tarball;
+  }
   if (!tarballUrl) {
     throw new Error(`No tarball URL found for ${spec.pkg}@${TURSO_VERSION}`);
   }

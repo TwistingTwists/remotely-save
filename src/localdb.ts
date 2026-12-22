@@ -22,6 +22,7 @@ export interface PrepareDBsOptions {
   dbPath?: string;
   pluginDir?: string;
   addonPath?: string;
+  client?: SqlClient;
 }
 
 /**
@@ -242,12 +243,14 @@ export const prepareDBs = async (
   _profileID: string,
   options?: PrepareDBsOptions
 ): Promise<{ db: InternalDBs; vaultRandomID: string }> => {
-  const dbPath = resolveDbPath(vaultBasePath, options);
-  const client: SqlClient = await TursoClient.open({
-    dbPath,
-    pluginDir: options?.pluginDir,
-    addonPath: options?.addonPath,
-  });
+  const dbPath = options?.client?.dbPath ?? resolveDbPath(vaultBasePath, options);
+  const client: SqlClient =
+    options?.client ??
+    (await TursoClient.open({
+      dbPath,
+      pluginDir: options?.pluginDir,
+      addonPath: options?.addonPath,
+    }));
 
   try {
     await client.exec(SCHEMA_SQL);
@@ -291,6 +294,24 @@ export const prepareDBs = async (
     await client.close();
     throw err;
   }
+};
+
+export const flushDBs = async (db?: InternalDBs): Promise<void> => {
+  if (db !== undefined) {
+    const client = dbClients.get(db);
+    if (client?.flush !== undefined) {
+      await client.flush();
+    }
+    return;
+  }
+  await Promise.all(
+    Array.from(activeDBs).map(async (handle) => {
+      const client = dbClients.get(handle);
+      if (client?.flush !== undefined) {
+        await client.flush();
+      }
+    })
+  );
 };
 
 export const closeDBs = async (db?: InternalDBs): Promise<void> => {

@@ -26,6 +26,7 @@ import {
 import {
   type InternalDBs,
   clearPrevSyncRecordByVaultAndProfile,
+  flushDBs,
   getAllPrevSyncRecordsByVaultAndProfile,
   insertSyncPlanRecordByVault,
   upsertPrevSyncRecordByVaultAndProfile,
@@ -2101,7 +2102,7 @@ export async function syncer(
             }
             try {
               const localBytes = await fsLocal.readFile(key);
-              return doesLocalContentMatchS3ETag(
+              return await doesLocalContentMatchS3ETag(
                 localBytes,
                 remoteEntity.etag
               );
@@ -2184,6 +2185,7 @@ export async function syncer(
   profiler?.insert("finish syncRun");
   // console.debug(profiler?.toString());
   await profiler?.save(db, vaultRandomID, settings.serviceType);
+  await flushDBs(db);
 
   step = 8;
   await notifyFunc?.(triggerSource, step);

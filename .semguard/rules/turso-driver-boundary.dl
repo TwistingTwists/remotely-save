@@ -1,26 +1,38 @@
-% Turso driver & bootstrap isolation:
+% Storage driver & bootstrap isolation:
 % 1. `src/tursoDriver.ts` stays framework-, domain-, and network-bootstrap-free.
 % 2. `src/tursoBootstrap.ts` stays SQL-, driver-, and obsidian-free.
-% 3. Only Layer 2 storage (`src/localdb.ts`, `pro/src/localdb.ts`) may import `src/tursoDriver.ts` in production code.
-% 4. Only Layer 4 boot (`src/main.ts`) may import `src/tursoBootstrap.ts` in production code.
+% 3. `src/sqlJsDriver.ts` stays obsidian-, turso-, localdb-, and Node-free.
+% 4. Only Layer 2 storage (`src/localdb.ts`, `pro/src/localdb.ts`) may import `src/tursoDriver.ts` in production code.
+% 5. Only Layer 4 boot (`src/main.ts`) may import `src/tursoBootstrap.ts` or `src/sqlJsDriver.ts` in production code.
 
 forbidden_driver_dep("src/localdb.ts").
 forbidden_driver_dep("pro/src/localdb.ts").
 forbidden_driver_dep("src/baseTypes.ts").
 forbidden_driver_dep("src/tursoBootstrap.ts").
+forbidden_driver_dep("src/sqlJsDriver.ts").
 forbidden_driver_dep("obsidian").
 
 forbidden_bootstrap_dep("src/localdb.ts").
 forbidden_bootstrap_dep("pro/src/localdb.ts").
 forbidden_bootstrap_dep("src/tursoDriver.ts").
+forbidden_bootstrap_dep("src/sqlJsDriver.ts").
 forbidden_bootstrap_dep("src/baseTypes.ts").
 forbidden_bootstrap_dep("@tursodatabase/database-common").
 forbidden_bootstrap_dep("obsidian").
+
+forbidden_sqljs_dep("src/localdb.ts").
+forbidden_sqljs_dep("pro/src/localdb.ts").
+forbidden_sqljs_dep("src/tursoDriver.ts").
+forbidden_sqljs_dep("src/tursoBootstrap.ts").
+forbidden_sqljs_dep("src/baseTypes.ts").
+forbidden_sqljs_dep("@tursodatabase/database-common").
+forbidden_sqljs_dep("obsidian").
 
 allowed_driver_importer("src/localdb.ts").
 allowed_driver_importer("pro/src/localdb.ts").
 
 allowed_bootstrap_importer("src/main.ts").
+allowed_sqljs_importer("src/main.ts").
 
 driver_leaks_dep("src/tursoDriver.ts", Target, Line) :-
   forbidden_driver_dep(Target),
@@ -29,6 +41,14 @@ driver_leaks_dep("src/tursoDriver.ts", Target, Line) :-
 bootstrap_leaks_dep("src/tursoBootstrap.ts", Target, Line) :-
   forbidden_bootstrap_dep(Target),
   ts:import("src/tursoBootstrap.ts", _, Target, _, Line).
+
+sqljs_leaks_dep("src/sqlJsDriver.ts", Target, Line) :-
+  forbidden_sqljs_dep(Target),
+  ts:import("src/sqlJsDriver.ts", _, Target, _, Line).
+
+sqljs_imports_node("src/sqlJsDriver.ts", Target, Line) :-
+  ts:import("src/sqlJsDriver.ts", _, Target, _, Line),
+  startsWith(Target, "node:").
 
 prod_file(File) :- ts:file(File), startsWith(File, "src/").
 prod_file(File) :- ts:file(File), startsWith(File, "pro/src/").
@@ -43,9 +63,17 @@ unauthorized_bootstrap_import(File, "src/tursoBootstrap.ts", Line) :-
   !allowed_bootstrap_importer(File),
   ts:import(File, _, "src/tursoBootstrap.ts", _, Line).
 
+unauthorized_sqljs_import(File, "src/sqlJsDriver.ts", Line) :-
+  prod_file(File),
+  !allowed_sqljs_importer(File),
+  ts:import(File, _, "src/sqlJsDriver.ts", _, Line).
+
 violation(File, Target, Line) :- driver_leaks_dep(File, Target, Line).
 violation(File, Target, Line) :- bootstrap_leaks_dep(File, Target, Line).
+violation(File, Target, Line) :- sqljs_leaks_dep(File, Target, Line).
+violation(File, Target, Line) :- sqljs_imports_node(File, Target, Line).
 violation(File, Target, Line) :- unauthorized_driver_import(File, Target, Line).
 violation(File, Target, Line) :- unauthorized_bootstrap_import(File, Target, Line).
+violation(File, Target, Line) :- unauthorized_sqljs_import(File, Target, Line).
 
 violation(File, Target, Line)

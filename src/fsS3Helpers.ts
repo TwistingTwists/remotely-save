@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { Md5 } from "@aws-sdk/md5-js";
 import * as path from "path";
 import type { HeadObjectCommandOutput, _Object } from "@aws-sdk/client-s3";
 import {
@@ -288,38 +288,61 @@ export const parseStrongS3ETag = (
   return undefined;
 };
 
+const md5Bytes = async (data: Uint8Array): Promise<Uint8Array> => {
+  const hash = new Md5();
+  hash.update(data);
+  return await hash.digest();
+};
+
+const bytesToHex = (bytes: Uint8Array): string => {
+  let out = "";
+  for (let i = 0; i < bytes.byteLength; ++i) {
+    out += bytes[i].toString(16).padStart(2, "0");
+  }
+  return out;
+};
+
 /**
- * Computes an S3-compatible ETag from local bytes:
+ * Computes an S3-compatible ETag from local bytes using `@aws-sdk/md5-js`
+ * (works identically on Desktop Electron, iOS WKWebView, and Android WebView):
  * - Single-part (`partCount === null`): lowercase hex MD5 of full content.
  * - Multipart (`partCount !== null`): `<md5(concat(md5(part_i)))>-<numParts>`
  *   using `partSizeBytes` (default 5 MiB, matching `Upload` in `src/fsS3.ts`).
  */
-export const computeS3CompatibleETag = (
+export const computeS3CompatibleETag = async (
   content: ArrayBuffer | Uint8Array,
   partCount: number | null,
   partSizeBytes: number = S3_DEFAULT_MULTIPART_CHUNK_BYTES
-): string => {
+): Promise<string> => {
   const bytes =
     content instanceof Uint8Array ? content : new Uint8Array(content);
 
   if (partCount === null) {
-    return createHash("md5").update(bytes).digest("hex");
+    return bytesToHex(await md5Bytes(bytes));
   }
 
   if (bytes.byteLength === 0 || partSizeBytes <= 0) {
     return "";
   }
 
-  const partDigests: Buffer[] = [];
+  const partDigests: Uint8Array[] = [];
+  let totalDigestBytes = 0;
   for (let offset = 0; offset < bytes.byteLength; offset += partSizeBytes) {
     const end = Math.min(offset + partSizeBytes, bytes.byteLength);
     const chunk = bytes.subarray(offset, end);
-    partDigests.push(createHash("md5").update(chunk).digest());
+    const digest = await md5Bytes(chunk);
+    partDigests.push(digest);
+    totalDigestBytes += digest.byteLength;
   }
 
-  const combinedHex = createHash("md5")
-    .update(Buffer.concat(partDigests))
-    .digest("hex");
+  const combined = new Uint8Array(totalDigestBytes);
+  let pos = 0;
+  for (const part of partDigests) {
+    combined.set(part, pos);
+    pos += part.byteLength;
+  }
+
+  const combinedHex = bytesToHex(await md5Bytes(combined));
   return `${combinedHex}-${partDigests.length}`;
 };
 
@@ -327,11 +350,11 @@ export const computeS3CompatibleETag = (
  * Cryptographically verifies whether local file bytes match a strong S3 ETag.
  * Returns false (never guesses) for weak, missing, or non-matching ETags.
  */
-export const doesLocalContentMatchS3ETag = (
+export const doesLocalContentMatchS3ETag = async (
   content: ArrayBuffer | Uint8Array,
   remoteETag?: string,
   partSizeBytes: number = S3_DEFAULT_MULTIPART_CHUNK_BYTES
-): boolean => {
+): Promise<boolean> => {
   const parsed = parseStrongS3ETag(remoteETag);
   if (parsed === undefined) {
     return false;
@@ -340,7 +363,7 @@ export const doesLocalContentMatchS3ETag = (
     parsed.partCount === null
       ? parsed.hex
       : `${parsed.hex}-${parsed.partCount}`;
-  const actual = computeS3CompatibleETag(
+  const actual = await computeS3CompatibleETag(
     content,
     parsed.partCount,
     partSizeBytes

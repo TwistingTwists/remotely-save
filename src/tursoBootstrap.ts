@@ -96,6 +96,32 @@ declare const __TURSO_RELEASE_REPO__: string | undefined;
 declare const __TURSO_RELEASE_TAG__: string | undefined;
 declare const __TURSO_ADDON_SHA256_MAP__: Record<string, string> | undefined;
 
+const SUPPORTED_NATIVE_PLATFORMS = new Set<string>([
+  "darwin-arm64",
+  "linux-x64",
+  "linux-arm64",
+  "win32-x64",
+]);
+
+export function isSupportedNativeTursoPlatform(
+  platform: string,
+  arch: string
+): boolean {
+  return SUPPORTED_NATIVE_PLATFORMS.has(`${platform}-${arch}`);
+}
+
+export function canAttemptNativeTursoOnCurrentHost(): boolean {
+  try {
+    const env = getBootstrapRuntimeEnv();
+    return isSupportedNativeTursoPlatform(
+      env.process.platform,
+      env.process.arch
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function resolveTursoAddonFilename(
   platform: string,
   arch: string
@@ -127,7 +153,7 @@ function getBuildBootstrapDefaults(): {
   const releaseTag =
     typeof __TURSO_RELEASE_TAG__ !== "undefined"
       ? __TURSO_RELEASE_TAG__
-      : "0.5.25-turso.2";
+      : "0.6.0";
   const sha256Map =
     typeof __TURSO_ADDON_SHA256_MAP__ !== "undefined"
       ? __TURSO_ADDON_SHA256_MAP__
@@ -238,12 +264,14 @@ function downloadBinaryViaNodeHttps(
         ) {
           res.resume();
           const nextUrl = new URL(location, url).href;
-          downloadBinaryViaNodeHttps(
+          void downloadBinaryViaNodeHttps(
             env,
             nextUrl,
             onProgress,
             redirectDepth + 1
-          ).then(resolve, reject);
+          )
+            .then(resolve)
+            .catch(reject);
           return;
         }
 
@@ -264,10 +292,16 @@ function downloadBinaryViaNodeHttps(
         let received = 0;
 
         res.on("data", (chunk: unknown) => {
-          const bytes =
-            chunk instanceof Uint8Array
-              ? chunk
-              : new Uint8Array(chunk as ArrayBuffer);
+          let bytes: Uint8Array;
+          if (chunk instanceof Uint8Array) {
+            bytes = chunk;
+          } else if (chunk instanceof ArrayBuffer) {
+            bytes = new Uint8Array(chunk);
+          } else if (typeof chunk === "string") {
+            bytes = new TextEncoder().encode(chunk);
+          } else {
+            return;
+          }
           chunks.push(bytes);
           received += bytes.byteLength;
           onProgress?.(

@@ -1,7 +1,7 @@
 /**
  * Narrow, engine-agnostic SQL client contract (Layer 0).
- * Implemented by Desktop native Turso (`src/tursoDriver.ts`) and ready for
- * future Mobile single-threaded SQLite WASM (`sql.js`) or remote Turso drivers.
+ * Implemented by Desktop native Turso (`src/tursoDriver.ts`) and Mobile/fallback
+ * offline SQLite WASM (`src/sqlJsDriver.ts`).
  */
 
 export type SqlBindValue = string | number | bigint | Uint8Array | null;
@@ -30,6 +30,19 @@ export interface SqlQueryRunner {
 export interface SqlClient extends SqlQueryRunner {
   readonly dbPath: string;
   transaction<T>(fn: (tx: SqlQueryRunner) => Promise<T>): Promise<T>;
+  flush?(): Promise<void>;
   close(): Promise<void>;
   deleteDatabaseFiles(): Promise<void>;
+}
+
+/**
+ * Minimal binary persistence contract for file-backed WASM SQLite (`SqlJsClient`).
+ * Keeps `src/sqlJsDriver.ts` completely decoupled from Obsidian's `Vault`/`DataAdapter`.
+ */
+export interface BinaryFileStore {
+  exists(filePath: string): Promise<boolean>;
+  read(filePath: string): Promise<Uint8Array>;
+  write(filePath: string, data: Uint8Array): Promise<void>;
+  remove(filePath: string): Promise<void>;
+  mkdir(dirPath: string): Promise<void>;
 }

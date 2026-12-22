@@ -4,6 +4,7 @@ import cloneDeep from "lodash/cloneDeep";
 import throttle from "lodash/throttle";
 import { FileText, RefreshCcw, RotateCcw, createElement } from "lucide";
 import {
+  type DataAdapter,
   Events,
   FileSystemAdapter,
   type Modal,
@@ -116,6 +117,8 @@ import { RemotelySaveSettingTab } from "./settings";
 import { type SyncAbortReport, analyzeSyncPlan } from "./syncAbortAnalyzer";
 import { SyncAbortInvestigationModal } from "./syncAbortModal";
 import { SyncAlgoV3Modal } from "./syncAlgoV3Notice";
+import type { BinaryFileStore } from "./sqlClient";
+import { SqlJsClient } from "./sqlJsDriver";
 import {
   type SyncRunSummary,
   formatFileProgressMessage,
@@ -124,7 +127,10 @@ import {
   formatSyncSummaryLine,
   summarizeSyncPlan,
 } from "./syncProgress";
-import { ensureNativeAddonInPluginDir } from "./tursoBootstrap";
+import {
+  canAttemptNativeTursoOnCurrentHost,
+  ensureNativeAddonInPluginDir,
+} from "./tursoBootstrap";
 
 const DEFAULT_SETTINGS: RemotelySavePluginSettings = {
   s3: DEFAULT_S3_CONFIG,
@@ -1845,7 +1851,10 @@ export default class RemotelySavePlugin extends Plugin {
   }
 
   getVaultBasePath() {
-    if (this.app.vault.adapter instanceof FileSystemAdapter) {
+    if (
+      typeof FileSystemAdapter === "function" &&
+      this.app.vault.adapter instanceof FileSystemAdapter
+    ) {
       // in desktop
       return this.app.vault.adapter.getBasePath().split("?")[0];
     } else {
@@ -1855,7 +1864,10 @@ export default class RemotelySavePlugin extends Plugin {
   }
 
   getPluginDir(vaultBasePath: string): string | undefined {
-    if (!(this.app.vault.adapter instanceof FileSystemAdapter)) {
+    if (
+      typeof FileSystemAdapter !== "function" ||
+      !(this.app.vault.adapter instanceof FileSystemAdapter)
+    ) {
       return undefined;
     }
     const base = vaultBasePath.replace(/[/\\]+$/, "");
@@ -1868,16 +1880,53 @@ export default class RemotelySavePlugin extends Plugin {
     return `${base}/${configDir}/plugins/${pluginId}`;
   }
 
+  private getVaultRelativeDbPath(): string {
+    if (this.manifest.dir && this.manifest.dir.trim() !== "") {
+      const rel = this.manifest.dir.replace(/^[/\\]+|[/\\]+$/g, "");
+      return `${rel}/remotely-save.db`;
+    }
+    const configDir = this.app.vault.configDir.replace(/^[/\\]+|[/\\]+$/g, "");
+    const pluginId = this.manifest.id.replace(/^[/\\]+|[/\\]+$/g, "");
+    return `${configDir}/plugins/${pluginId}/remotely-save.db`;
+  }
+
+  private makeVaultBinaryStore(adapter: DataAdapter): BinaryFileStore {
+    return {
+      exists: async (filePath) => await adapter.exists(filePath),
+      read: async (filePath) =>
+        new Uint8Array(await adapter.readBinary(filePath)),
+      write: async (filePath, data) => {
+        const copy = new Uint8Array(data.byteLength);
+        copy.set(data);
+        await adapter.writeBinary(filePath, copy.buffer);
+      },
+      remove: async (filePath) => {
+        if (await adapter.exists(filePath)) {
+          await adapter.remove(filePath);
+        }
+      },
+      mkdir: async (dirPath) => {
+        if (dirPath !== "" && !(await adapter.exists(dirPath))) {
+          await adapter.mkdir(dirPath);
+        }
+      },
+    };
+  }
+
   async prepareDBAndVaultRandomID(
     vaultBasePath: string,
     vaultRandomIDFromOldConfigFile: string,
     profileID: string
   ) {
     const pluginDir = this.getPluginDir(vaultBasePath);
-    let setupNotice: Notice | undefined;
-    try {
-      let addonPath: string | undefined;
-      if (pluginDir !== undefined) {
+    const shouldTryNativeTurso =
+      !Platform.isMobileApp &&
+      pluginDir !== undefined &&
+      canAttemptNativeTursoOnCurrentHost();
+
+    if (shouldTryNativeTurso) {
+      let setupNotice: Notice | undefined;
+      try {
         const ensured = await ensureNativeAddonInPluginDir(pluginDir, {
           onStatus: (msg) => {
             if (setupNotice === undefined) {
@@ -1887,28 +1936,50 @@ export default class RemotelySavePlugin extends Plugin {
             }
           },
         });
-        addonPath = ensured.addonPath;
-      }
 
-      const { db, vaultRandomID } = await prepareDBs(
-        vaultBasePath,
-        vaultRandomIDFromOldConfigFile,
-        profileID,
-        {
-          pluginDir,
-          addonPath,
+        const { db, vaultRandomID } = await prepareDBs(
+          vaultBasePath,
+          vaultRandomIDFromOldConfigFile,
+          profileID,
+          {
+            pluginDir,
+            addonPath: ensured.addonPath,
+          }
+        );
+        this.db = db;
+        this.vaultRandomID = vaultRandomID;
+        if (setupNotice !== undefined) {
+          const noticeToHide = setupNotice;
+          window.setTimeout(() => noticeToHide.hide(), 3500);
         }
-      );
-      this.db = db;
-      this.vaultRandomID = vaultRandomID;
-      if (setupNotice !== undefined) {
-        const noticeToHide = setupNotice;
-        window.setTimeout(() => noticeToHide.hide(), 3500);
+        return;
+      } catch (err) {
+        setupNotice?.hide();
+        console.warn(
+          "Native Turso engine unavailable; falling back to offline SQLite WASM (sql.js):",
+          err
+        );
+        new Notice(
+          "Remotely Save: native Turso unavailable, using offline SQLite WASM (sql.js).",
+          6000
+        );
       }
-    } catch (err) {
-      setupNotice?.hide();
-      throw err;
     }
+
+    const sqlJsClient = await SqlJsClient.open({
+      dbPath: this.getVaultRelativeDbPath(),
+      store: this.makeVaultBinaryStore(this.app.vault.adapter),
+    });
+    const { db, vaultRandomID } = await prepareDBs(
+      vaultBasePath,
+      vaultRandomIDFromOldConfigFile,
+      profileID,
+      {
+        client: sqlJsClient,
+      }
+    );
+    this.db = db;
+    this.vaultRandomID = vaultRandomID;
   }
 
   enableAutoSyncIfSet() {

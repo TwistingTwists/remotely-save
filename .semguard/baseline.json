@@ -1676,12 +1676,6 @@
     {
       "rule": "pstack-no-unjustified-as-cast",
       "bindings": {
-        "E": "scripts/fetch-turso-addons.ts~e110"
-      }
-    },
-    {
-      "rule": "pstack-no-unjustified-as-cast",
-      "bindings": {
         "E": "src/configPersist.ts#messyConfigToNormal~e11"
       }
     },
@@ -2198,12 +2192,6 @@
     {
       "rule": "pstack-no-unjustified-as-cast",
       "bindings": {
-        "E": "src/tursoBootstrap.ts#downloadBinaryViaNodeHttps~f1~f0~f0~e7"
-      }
-    },
-    {
-      "rule": "pstack-no-unjustified-as-cast",
-      "bindings": {
         "E": "tests/configPersist.test.ts#DEFAULT_SETTINGS~e1"
       }
     },
@@ -2321,25 +2309,25 @@
     {
       "rule": "typescript/catch-log-and-continue",
       "bindings": {
-        "Block": 5380,
+        "Block": 5396,
         "Call": "src/main.ts#RemotelySavePlugin.onunload~e84",
-        "CallNode": 5382,
-        "Catch": 5377,
+        "CallNode": 5398,
+        "Catch": 5393,
         "Console": "src/main.ts#RemotelySavePlugin.onunload~e88",
         "Mem": "src/main.ts#RemotelySavePlugin.onunload~e85",
-        "Stmt": 5381
+        "Stmt": 5397
       }
     },
     {
       "rule": "typescript/catch-log-and-continue",
       "bindings": {
-        "Block": 9020,
+        "Block": 9319,
         "Call": "src/main.ts#RemotelySavePlugin.enableAutoClearSyncPlanHist~f0~e12",
-        "CallNode": 9022,
-        "Catch": 9017,
+        "CallNode": 9321,
+        "Catch": 9316,
         "Console": "src/main.ts#RemotelySavePlugin.enableAutoClearSyncPlanHist~f0~e16",
         "Mem": "src/main.ts#RemotelySavePlugin.enableAutoClearSyncPlanHist~f0~e13",
-        "Stmt": 9021
+        "Stmt": 9320
       }
     },
     {
@@ -4671,14 +4659,6 @@
       }
     },
     {
-      "rule": "typescript/no-floating-promise-then",
-      "bindings": {
-        "Call": "src/tursoBootstrap.ts#downloadBinaryViaNodeHttps~f1~f0~e45",
-        "CallNode": 990,
-        "StmtNode": 989
-      }
-    },
-    {
       "rule": "typescript/no-inner-html",
       "bindings": {
         "Assign": "src/misc.ts#stringToFragment~e4"
@@ -5092,7 +5072,7 @@
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 1561
+        "N": 1564
       }
     },
     {
@@ -5122,7 +5102,7 @@
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 1657
+        "N": 1660
       }
     },
     {
@@ -5213,7 +5193,7 @@
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 2103
+        "N": 2119
       }
     },
     {
@@ -5237,13 +5217,13 @@
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 2466
+        "N": 2477
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 2477
+        "N": 2482
       }
     },
     {
@@ -5261,19 +5241,19 @@
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 3495
+        "N": 3511
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 3512
+        "N": 3528
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 3533
+        "N": 3549
       }
     },
     {
@@ -5285,283 +5265,283 @@
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 3778
+        "N": 3794
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 4011
+        "N": 4027
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 4247
+        "N": 4263
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 4485
+        "N": 4501
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 4491
+        "N": 4507
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 5403
+        "N": 5406
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 5417
+        "N": 5420
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 5437
+        "N": 5440
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 5447
+        "N": 5450
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 5551
+        "N": 5554
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 5611
+        "N": 5614
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 5713
+        "N": 5716
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 5725
+        "N": 5728
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 5737
+        "N": 5740
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 5741
+        "N": 5744
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 5777
+        "N": 5780
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 5826
+        "N": 5829
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 5857
+        "N": 5860
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 5861
+        "N": 5864
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 5875
+        "N": 5878
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 5928
+        "N": 5931
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 6564
+        "N": 6580
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 6566
+        "N": 6582
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 6568
+        "N": 6584
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 6617
+        "N": 6633
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 6619
+        "N": 6635
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 6621
+        "N": 6637
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 6670
+        "N": 6686
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 6672
+        "N": 6688
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 6674
+        "N": 6690
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 6723
+        "N": 6739
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 6725
+        "N": 6741
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 6727
+        "N": 6743
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 6776
+        "N": 6792
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 6778
+        "N": 6794
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 6780
+        "N": 6796
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 6829
+        "N": 6845
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 6831
+        "N": 6847
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 6833
+        "N": 6849
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 6882
+        "N": 6898
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 6884
+        "N": 6900
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 6886
+        "N": 6902
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 6935
+        "N": 6951
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 6937
+        "N": 6953
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 6939
+        "N": 6955
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 7934
+        "N": 8233
       }
     },
     {
       "rule": "typescript/no-non-null-assertion",
       "bindings": {
-        "N": 8550
+        "N": 8849
       }
     },
     {
