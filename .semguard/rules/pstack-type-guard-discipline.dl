@@ -1,0 +1,32 @@
+% Type guards must follow `isX`/`hasX`/`assertX` naming and must not lie with bare `true` or `as`.
+%
+% pstack typescript-best-practices & principle-type-system-discipline: a lying
+% type guard is worse than `as` because the bug hides behind a safe name. Name
+% boolean guards `isX`/`hasX` (and assertion predicates `assertX`), and verify
+% the claim without returning a bare `true` literal or using non-`const` `as` casts.
+% semguard-ignore: reason
+guard_fn(F, File, Line) :-
+  ts:returns(F, T),
+  ts:type(T, predicate, _, _, _),
+  ts:function(F, _, _, File, Line).
+
+bad_guard_name(Name, File, Line) :-
+  ts:returns(F, T),
+  ts:type(T, predicate, _, _, _),
+  ts:binding(F, _, _, Name, File, Line),
+  notMatchesRegex(Name, "^(is|has|can|are|should|assert)[A-Z0-9_]").
+
+lying_guard_return(F, File, Line) :-
+  guard_fn(F, File, Line),
+  ts:return(F, E),
+  ts:expr(E, _, boolean, "true", _, _).
+
+lying_guard_cast(F, File, Line) :-
+  guard_fn(F, File, _),
+  ts:expr(A, F, as, _, File, Line),
+  ts:expr_type(A, AT),
+  !ts:type(AT, const, _, _, _).
+
+bad_guard_name(Name, File, Line);
+lying_guard_return(F, File, Line);
+lying_guard_cast(F, File, Line)

@@ -3,13 +3,24 @@ import { copyFileSync, existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import type { BunPlugin } from "bun";
 
-const prod = process.argv.includes("--production");
-const manifest = JSON.parse(readFileSync("manifest.json", "utf8")) as {
-  version: string;
+const readManifestVersion = (): string => {
+  const parsed: unknown = JSON.parse(readFileSync("manifest.json", "utf8"));
+  if (
+    typeof parsed !== "object" ||
+    parsed === null ||
+    !("version" in parsed) ||
+    typeof parsed.version !== "string" ||
+    parsed.version.length === 0
+  ) {
+    throw new Error("manifest.json must contain a non-empty string `version`");
+  }
+  return parsed.version;
 };
+
+const prod = process.argv.includes("--production");
 const TURSO_RELEASE_REPO =
   process.env.TURSO_RELEASE_REPO || "TwistingTwists/remotely-save";
-const TURSO_RELEASE_TAG = process.env.TURSO_RELEASE_TAG || manifest.version;
+const TURSO_RELEASE_TAG = process.env.TURSO_RELEASE_TAG || readManifestVersion();
 
 const PLATFORM_ADDON_SPECS: ReadonlyArray<{ pkg: string; file: string }> = [
   { pkg: "@tursodatabase/database-darwin-arm64", file: "turso.darwin-arm64.node" },

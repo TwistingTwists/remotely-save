@@ -1,0 +1,9 @@
+% No workaround sermons or fragile constraint comments (`too risky`, `fine for now`, `do not remove`).
+%
+% pstack no-comments (Comment Sicko) & principle-fix-root-causes: phrases like
+% "too risky", "fine for now", "do not remove", or "temporary workaround" signal
+% an unfixed root cause or an unenforced constraint. Fix the root cause or encode
+% the constraint in types, tests, or a semguard rule instead of prose.
+% semguard-ignore: reason
+ts:comment(_, _, Text, File, Line),
+matchesRegex(Text, "(?i)\b(too risky|fine for now|do not remove|don't remove|temporary workaround|hack for now|quick hack|kept for now)\b")

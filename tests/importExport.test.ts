@@ -6,8 +6,8 @@ import {
   parseSettingsImport,
 } from "../src/settingsImportHelpers";
 
-const makeBaseSettings = (): RemotelySavePluginSettings =>
-  ({
+const makeBaseSettings = (): RemotelySavePluginSettings => {
+  const partial: unknown = {
     serviceType: "webdav",
     s3: {
       s3Endpoint: "",
@@ -25,7 +25,10 @@ const makeBaseSettings = (): RemotelySavePluginSettings =>
     },
     ignorePaths: [],
     onlyAllowPaths: [],
-  }) as unknown as RemotelySavePluginSettings;
+  };
+  // SAFETY: test fixture only exercises s3, serviceType, ignorePaths, and onlyAllowPaths in applyImportedSettings.
+  return partial as RemotelySavePluginSettings;
+};
 
 describe("settingsImportHelpers", () => {
   it("parses legacy obsidian://remotely-save settings URI", () => {

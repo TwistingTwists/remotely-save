@@ -1,0 +1,10 @@
+% No circular file-level module dependencies.
+%
+% pstack principle-minimize-reader-load & architect: dependency cycles force a
+% reader to hold multiple files in their head at once. Break cycles by extracting
+% shared types/interfaces into a lower onion layer.
+% semguard-ignore: reason
+scc(Parent, Scc, Size),
+scc_member(Scc, Member),
+symbol(Member, module, _),
+defined_at(Member, File, Line)

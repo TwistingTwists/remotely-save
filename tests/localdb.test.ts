@@ -276,9 +276,12 @@ describe("Turso localdb storage layer", () => {
     });
     openedDbs.push(db);
 
-    const missingSizeEntity: Entity = JSON.parse(
-      JSON.stringify({ key: "missing-size.md", keyRaw: "missing-size.md" })
-    );
+    const rawMissingSize: unknown = {
+      key: "missing-size.md",
+      keyRaw: "missing-size.md",
+    };
+    // SAFETY: negative boundary test intentionally omits sizeRaw to verify runtime rejection.
+    const missingSizeEntity = rawMissingSize as Entity;
 
     const invalidEntities: Entity[] = [
       missingSizeEntity,

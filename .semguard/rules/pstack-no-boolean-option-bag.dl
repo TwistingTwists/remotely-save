@@ -1,0 +1,32 @@
+% Avoid optional-field state bags combining a boolean phase flag with multiple optional fields.
+%
+% pstack typescript-best-practices & principle-model-the-domain: types like
+% `{ loading: boolean; data?: T; error?: string }` allow contradictory states.
+% Model variants with a discriminated union (`{ kind: "loading" } | ...`) instead.
+% semguard-ignore: reason
+state_flag("loading").
+state_flag("isLoading").
+state_flag("ok").
+state_flag("success").
+state_flag("isSuccess").
+state_flag("failed").
+state_flag("isError").
+state_flag("hasError").
+state_flag("ready").
+state_flag("aborted").
+state_flag("isAborted").
+
+opt_count_type(T, count(M)) :- ts:type_member(T, M, _, optional).
+has_state_bool_type(T) :-
+  ts:type_member(T, Flag, FT, _),
+  state_flag(Flag),
+  ts:type(FT, boolean, _, _, _).
+
+opt_count_iface(I, count(M)) :- ts:type_member(I, M, _, optional).
+has_state_bool_iface(I) :-
+  ts:type_member(I, Flag, FT, _),
+  state_flag(Flag),
+  ts:type(FT, boolean, _, _, _).
+
+has_state_bool_type(T), opt_count_type(T, N), N >= 2, ts:type(T, _, _, File, Line);
+has_state_bool_iface(I), opt_count_iface(I, N), N >= 2, ts:binding(I, _, interface, Name, File, Line)

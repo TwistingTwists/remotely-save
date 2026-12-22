@@ -83,13 +83,22 @@ const isPlainObject = (val: unknown): val is Record<string, unknown> =>
   !Array.isArray(val) &&
   Object.prototype.toString.call(val) === "[object Object]";
 
+const parsePlainSettingsPayload = (
+  val: unknown
+): ParsedSettingsPayload | undefined => {
+  if (!isPlainObject(val)) {
+    return undefined;
+  }
+  // SAFETY: isPlainObject verified a plain JSON object; keys are checked against KNOWN_SETTINGS_KEYS / RAW_S3_KEYS before use.
+  return val as ParsedSettingsPayload;
+};
+
 function parseJsonObjectPayload(
   raw: string
 ): { ok: true; value: ParsedSettingsPayload } | { ok: false; message: string } {
-  let parsed: ParsedSettingsPayload | null;
+  let rawParsed: unknown;
   try {
-    // SAFETY: JSON.parse returns arbitrary JSON; shape is validated immediately below before trusting keys.
-    parsed = JSON.parse(raw) as ParsedSettingsPayload | null;
+    rawParsed = JSON.parse(raw) as unknown;
   } catch (e) {
     return {
       ok: false,
@@ -97,14 +106,15 @@ function parseJsonObjectPayload(
     };
   }
 
-  if (!isPlainObject(parsed)) {
+  const value = parsePlainSettingsPayload(rawParsed);
+  if (value === undefined) {
     return {
       ok: false,
       message: "JSON settings must be an object.",
     };
   }
 
-  return { ok: true, value: parsed };
+  return { ok: true, value };
 }
 
 /**
@@ -215,17 +225,19 @@ export const parseSettingsImport = (
       record.d.length > 0
     ) {
       try {
-        const decoded = messyConfigToNormal({
-          readme: record.readme,
-          d: record.d,
-        });
-        if (!isPlainObject(decoded)) {
+        const decoded = parsePlainSettingsPayload(
+          messyConfigToNormal({
+            readme: record.readme,
+            d: record.d,
+          })
+        );
+        if (decoded === undefined) {
           return {
             status: "error",
             message: "Decoded data.json payload is not an object.",
           };
         }
-        record = decoded as ParsedSettingsPayload;
+        record = decoded;
       } catch (e) {
         return {
           status: "error",

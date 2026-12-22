@@ -1,0 +1,5596 @@
+{
+  "version": 1,
+  "violations": [
+    {
+      "rule": "pstack-no-boolean-param-trap",
+      "bindings": {
+        "F": "pro/src/sync.ts#checkIsSkipItemOrNotByName",
+        "I": 1,
+        "J": 2
+      }
+    },
+    {
+      "rule": "pstack-no-boolean-param-trap",
+      "bindings": {
+        "F": "pro/src/sync.ts#checkIsSkipItemOrNotByName",
+        "I": 2,
+        "J": 3
+      }
+    },
+    {
+      "rule": "pstack-no-boolean-param-trap",
+      "bindings": {
+        "F": "pro/src/sync.ts#ensembleMixedEnties",
+        "I": 3,
+        "J": 4
+      }
+    },
+    {
+      "rule": "pstack-no-boolean-param-trap",
+      "bindings": {
+        "F": "src/fsLocal.ts#FakeFsLocal.constructor",
+        "I": 1,
+        "J": 2
+      }
+    },
+    {
+      "rule": "pstack-no-boolean-param-trap",
+      "bindings": {
+        "F": "src/profiler.ts#Profiler.constructor",
+        "I": 1,
+        "J": 2
+      }
+    },
+    {
+      "rule": "pstack-no-chained-as-cast",
+      "bindings": {
+        "E": "src/main.ts#RemotelySavePlugin.onload~f9~e40"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "await delay(3000);"
+      },
+      "count": 6
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "await navigator.clipboard.writeText(\"\");"
+      },
+      "count": 3
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "await this._init();"
+      },
+      "count": 2
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "await this._postJson(\"/me/revokeSignInSessions\", {});"
+      },
+      "count": 2
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "await this.plugin.saveSettings();"
+      },
+      "count": 3
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug("
+      },
+      "count": 17
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(\"begin creating CipherRCloneCryptPack\");"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(\"begin creating EncryptWorker\");"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(\"begin prepareByCallingWorker\");"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(\"encoding, encoded config is:\");"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(\"entities:\");"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(\"finish creating CipherRCloneCryptPack\");"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(\"finish creating EncryptWorker\");"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(\"finish getting key\");"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(\"in the end of ensembleMixedEnties, finalMappings is:\");"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(\"key2Entity:\");"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(\"loading, original config on disk:\");"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(\"loading, parsed config is the same\");"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(\"loading, parsed config is:\");"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(\"main: before postMessage in decryptNameByCallingWorker\");"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(\"main: before postMessage in encryptNameByCallingWorker\");"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(\"main: before postMessage in prepare\");"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(\"main: receiving error in decryptNameByCallingWorker\");"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(\"main: receiving error in encryptContentByCallingWorker\");"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(\"main: receiving error in encryptNameByCallingWorker\");"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(\"main: receiving error in prepare\");"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(\"main: receiving init ok in prepare\");"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(\"main: receiving msg in decryptContentByCallingWorker\");"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(\"main: receiving msg in decryptNameByCallingWorker\");"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(\"main: receiving msg in encryptContentByCallingWorker\");"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(\"main: receiving msg in encryptNameByCallingWorker\");"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(\"main: receiving msg in prepare\");"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(\"main: start encryptNameByCallingWorker\");"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(\"root:\");"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(\"start decryptContent\");"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(\"start decryptName\");"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(\"start encryptContent\");"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(\"start encryptName\");"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug('enter while loop 1 of parents array');"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`${key} in keptFolder`)"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`(end) LCS Text.`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`(start) LCS Text:`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`_statFromRaw on ${key}`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`after fullfill, entity=${JSON.stringify(entity,null,2)}`)"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`after request:`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`atWhichLevel: ${level}`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`before request:`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`before upload in sync, r=${JSON.stringify(r, null, 2)}`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`begin commit key=${key} for tries=${tries}`)"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`building url: [${pathFragOrig}] => [${theUrl}]`)"
+      },
+      "count": 2
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`contents in obs config: ${JSON.stringify(contents)}`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`copyFile: about to start right.writeFile`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`copyFile: key=${key}, left=${left.kind}, right=${right.kind}`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`curr operations=${JSON.stringify(operations, null, 2)}`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`deletionOps: ${JSON.stringify(deletionOps)}`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`early return`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`end _writeFileFromRootFull`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`end commit key=${key}, currently status===${status}, tries===${tries} for next loop`)"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`end of current loop parentID=${parentID}, and offset=${offset}`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`entering paging of parentID=${parentID}, offset=${offset}`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`entity after upload=${JSON.stringify(entity, null, 2)}`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`finished ${key}`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`folder ${key} created.`)"
+      },
+      "count": 2
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`folderCreationOps: ${JSON.stringify(folderCreationOps)}`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`foldersCreatedBefore=${Array.from(this.foldersCreatedBefore)}`);"
+      },
+      "count": 2
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`fullKey=${fullKey}, realKey=${realKey}`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`fullUrl=${fullUrl}`)"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`getSyncPlanInplace: key=${key}`)"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`headers: ${JSON.stringify(retractedHeaders, null, 2)}`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`in the end of walk:`);"
+      },
+      "count": 2
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`items of parentID=${parentID},offset=${offset}:`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`itemsInRoot:`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`koofrConfig.accessTokenExpiresAtTimeMs=${koofrConfig.accessTokenExpiresAtTimeMs},ts=${ts},comp=${comp}`)"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`localEntityList:`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`method: ${method}, fullUrl: ${fullUrl}`)"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`method: ${options.method}`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`mkdir ${key} begin`)"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`mkdir ${key} finish, ${JSON.stringify(entity)}`)"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`mkdir: ${key}`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`onlyMarkSyncedOps: ${JSON.stringify(onlyMarkSyncedOps)}`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`prefix=${prefix}`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`prevSyncEntityList:`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`readFile ${key} begin`)"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`readFile ${key} finish, length=${content.byteLength}`)"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`realKey=${realKey}`);"
+      },
+      "count": 3
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`remoteEntityList:`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`reqContentType: ${reqContentType}`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`rsp: ${JSON.stringify(rsp, null, 2)}`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`rspHeaders: ${JSON.stringify(rspHeaders, null, 2)}`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`rspHeaders[key] needs encode: ${key}`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`splitting folder: key=${key},val=${JSON.stringify(val)}`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`start _writeFileFromRootFull`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`status===${status} for tries=${tries},key=${key}`)"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`statusText: ${statusText}`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`syncFiles in obs: ${JSON.stringify(syncFiles, null, 2)}`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`this.boxConfig.accessTokenExpiresAtTimeMs=${this.boxConfig.accessTokenExpiresAtTimeMs},ts=${ts},comp=${comp}`)"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`this.remoteBaseDir=${this.remoteBaseDir}`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`this.yandexDiskConfig.accessTokenExpiresAtTimeMs=${this.yandexDiskConfig.accessTokenExpiresAtTimeMs},ts=${ts},comp=${comp}`)"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`uploadDownloads: ${JSON.stringify(uploadDownloads)}`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`url: ${options.url}`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`walk res:`);"
+      },
+      "count": 2
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`we get origContent:`)"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`worker [${workerNanoID}]: cipher created`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`worker [${workerNanoID}]: prepare: no buffer??`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`worker [${workerNanoID}]: prepare: so we update`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`worker [${workerNanoID}]: prepare: start`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`worker [${workerNanoID}]: receiving action=${action}`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`writeFile ${key} begin`)"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`writeFile ${key} finish, ${JSON.stringify(entity)}`)"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`writeFile ${key} patch succ`)"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(`writeFile ${key} upload succ`)"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(allFiles);"
+      },
+      "count": 2
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(authorize_url)"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(blob.name)"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(c);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(driveItems);"
+      },
+      "count": 4
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(entities);"
+      },
+      "count": 3
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(entity);"
+      },
+      "count": 3
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(f);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(filesOneLevel);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(finalMappings);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(items);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(itemsInRoot);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(itemsToFetchChunks);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(k);"
+      },
+      "count": 7
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(k1);"
+      },
+      "count": 2
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(key2Entity);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(lastFailedSyncMillis);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(lastSuccessSyncMillis);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(localEntityList);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(meta);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(mutation);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(origContent)"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(prevSyncEntityList);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(profiler?.toString());"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(r)"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(remoteEntityList);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(res);"
+      },
+      "count": 2
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(res2);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(resp2);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(root);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(rsp);"
+      },
+      "count": 2
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(sessionRes2);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(this.keyToBoxEntity);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(this.keyToGDEntity);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(x);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.debug(y);"
+      },
+      "count": 2
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.error(e);"
+      },
+      "count": 3
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.info(\"click\", evt);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.info(\"remote vault folder exits!\");"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.info('authResponse')"
+      },
+      "count": 2
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.info(`already checked, /${this.remoteBaseDir} exist before`)"
+      },
+      "count": 3
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.info(`checking remote has folder /${this.remoteBaseDir}`);"
+      },
+      "count": 3
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.info(`delete ${remoteFileName} succeeded`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.info(`remote folder /${this.remoteBaseDir} exists`);"
+      },
+      "count": 3
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.info(`remotePath=${remotePath}`);"
+      },
+      "count": 2
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.info(authResponse)"
+      },
+      "count": 2
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.info(foldersToBuild);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.info(k2)"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.info(progress);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.info(r);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.info(res);"
+      },
+      "count": 3
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.info(rsp);"
+      },
+      "count": 2
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.info(rsp2);"
+      },
+      "count": 4
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.info(thePath);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.log(JSON.stringify(caseMapping,null,2));"
+      },
+      "count": 2
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.log(JSON.stringify(entities,null,2));"
+      },
+      "count": 2
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.log(`looking for: ${JSON.stringify(e, null, 2)}`);"
+      },
+      "count": 2
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.log(dec);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.log(enc);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.log(res);"
+      },
+      "count": 7
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.log(x)"
+      },
+      "count": 5
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.warn(`uploading empty file ${key}`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.warn(`we abort the request of uploading empty file ${key}:`);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.warn(e);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "console.warn(entity);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "const authMiddleware: Middleware = {"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "const authResponse = await pca.acquireTokenByCode({"
+      },
+      "count": 2
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "const c = getLCSText(a, b);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "const checkValidNameResult = checkValidName(key);"
+      },
+      "count": 2
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "const getAuthHeader = (email: string, password: string) => {"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "const getAuthMiddleware = (email: string, password: string) => {"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "const k = await sendRefreshTokenReq(refreshToken);"
+      },
+      "count": 3
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "const patches = makePatches(c, a);"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "const possibleNonAscii = ["
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "const results = await this.s3Client.send("
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "const rsp = await retryReq(() =>"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "const ts = Date.now();"
+      },
+      "count": 3
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "const x = `${email}:${password}`;"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "const y = base64.stringify(new TextEncoder().encode(x));"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "const z = `Basic ${y}`;"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "contentEl.setText(\"Add Or change password.\");"
+      },
+      "count": 2
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "for (const p of possibleNonAscii) {"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "if (!checkValidNameResult.result) {"
+      },
+      "count": 2
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "if (key === \"\" || key === \"/\") {"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "if (rsp.status !== 200) {"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "if (this.plugin.settings.box === undefined) {"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "if (this.plugin.settings.koofr === undefined) {"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "if (this.plugin.settings.yandexdisk === undefined) {"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "let refreshToken = \"\";"
+      },
+      "count": 3
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "return authMiddleware;"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "return authResponse;"
+      },
+      "count": 2
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "return req;"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "return true;"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "return z;"
+      }
+    },
+    {
+      "rule": "pstack-no-commented-out-code",
+      "bindings": {
+        "Text": "this.close();"
+      },
+      "count": 3
+    },
+    {
+      "rule": "pstack-no-file-cycles",
+      "bindings": {
+        "Member": "src/main.ts",
+        "Parent": "src",
+        "Scc": "src~src/main.ts",
+        "Size": 3
+      }
+    },
+    {
+      "rule": "pstack-no-file-cycles",
+      "bindings": {
+        "Member": "src/settings.ts",
+        "Parent": "src",
+        "Scc": "src~src/main.ts",
+        "Size": 3
+      }
+    },
+    {
+      "rule": "pstack-no-file-cycles",
+      "bindings": {
+        "Member": "src/syncAlgoV3Notice.ts",
+        "Parent": "src",
+        "Scc": "src~src/main.ts",
+        "Size": 3
+      }
+    },
+    {
+      "rule": "pstack-no-json-parse-cast",
+      "bindings": {
+        "A": "pro/src/fsKoofr.ts#FakeFsKoofr.walk~e28",
+        "Call": "pro/src/fsKoofr.ts#FakeFsKoofr.walk~e29",
+        "Mem": "pro/src/fsKoofr.ts#FakeFsKoofr.walk~e30",
+        "Obj": "pro/src/fsKoofr.ts#FakeFsKoofr.walk~e32",
+        "T": "pro/src/fsKoofr.ts#FakeFsKoofr.walk~t3"
+      }
+    },
+    {
+      "rule": "pstack-no-json-parse-cast",
+      "bindings": {
+        "A": "src/main.ts#RemotelySavePlugin.onload~f12~e34",
+        "Call": "src/main.ts#RemotelySavePlugin.onload~f12~e35",
+        "Mem": "src/main.ts#RemotelySavePlugin.onload~f12~e36",
+        "Obj": "src/main.ts#RemotelySavePlugin.onload~f12~e38",
+        "T": "src/main.ts#RemotelySavePlugin.onload~f12~t0"
+      }
+    },
+    {
+      "rule": "pstack-no-json-parse-cast",
+      "bindings": {
+        "A": "src/metadataOnRemote.ts#deserializeMetadataOnRemote~e59",
+        "Call": "src/metadataOnRemote.ts#deserializeMetadataOnRemote~e60",
+        "Mem": "src/metadataOnRemote.ts#deserializeMetadataOnRemote~e61",
+        "Obj": "src/metadataOnRemote.ts#deserializeMetadataOnRemote~e63",
+        "T": "src/metadataOnRemote.ts#deserializeMetadataOnRemote~t8"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/conflictLogic.ts#getLCSText~e21"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/fsBox.ts#FakeFsBox.writeFile~e291"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/fsBox.ts#fromBoxItemToEntity~e57"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/fsBox.ts#fromBoxItemToEntity~e62"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/fsGoogleDrive.ts#FakeFsGoogleDrive._walkFolder~e54"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/fsGoogleDrive.ts#fromFileToGDEntity~e50"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/fsKoofr.ts#FakeFsKoofr.walk~e28"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/fsKoofr.ts#FakeFsKoofr.writeFile~e18"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/fsKoofr.ts#fromFileToEntity~e18"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/fsKoofr.ts#fromFileToEntity~e3"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/fsKoofr.ts#fromItemToEntity~e14"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/fsKoofr.ts#fromItemToEntity~e32"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/fsOnedriveFull.ts#FakeFsOnedriveFull._init~e28"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/fsOnedriveFull.ts#FakeFsOnedriveFull._putArrayBuffer~e26"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/fsOnedriveFull.ts#FakeFsOnedriveFull._putArrayBuffer~e44"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/fsOnedriveFull.ts#FakeFsOnedriveFull._putUint8ArrayByRange~e39"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/fsOnedriveFull.ts#FakeFsOnedriveFull._putUint8ArrayByRange~e67"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/fsOnedriveFull.ts#FakeFsOnedriveFull._statFromRoot~e6"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/fsOnedriveFull.ts#FakeFsOnedriveFull._writeFileFromRoot~e67"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/fsOnedriveFull.ts#FakeFsOnedriveFull._writeFileFromRoot~e85"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/fsOnedriveFull.ts#FakeFsOnedriveFull.walkPartial~e12"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/fsOnedriveFull.ts#FakeFsOnedriveFull.walk~e13"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/fsOnedriveFull.ts#FakeFsOnedriveFull.walk~e33"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/fsOnedriveFull.ts#MyAuthProvider.getAccessToken~e40"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/fsOnedriveFull.ts#MyAuthProvider.getAccessToken~e42"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/fsOnedriveFull.ts#MyAuthProvider.getAccessToken~e53"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/fsOnedriveFull.ts#sendAuthReq~e31"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/fsOnedriveFull.ts#sendAuthReq~e33"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/fsOnedriveFull.ts#sendRefreshTokenReq~e29"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/fsOnedriveFull.ts#sendRefreshTokenReq~e31"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/fsPCloud.ts#FakeFsPCloud._init~e2"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/fsPCloud.ts#FakeFsPCloud._init~e26"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/fsPCloud.ts#FakeFsPCloud.constructor~e31"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/fsPCloud.ts#FakeFsPCloud.walkPartial~e4"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/fsPCloud.ts#FakeFsPCloud.walk~e4"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/fsYandexDisk.ts#fromResourceToEntity~e11"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/fsYandexDisk.ts#fromResourceToEntity~e35"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/sync.ts#syncer~e368"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/yandexApi.ts#YandexApi._api~e66"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/yandexApi.ts#YandexApi.diskResoucesDownload~e2"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/yandexApi.ts#YandexApi.diskResoucesUpload~e6"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/yandexApi.ts#YandexApi.diskResourcesDelete~e23"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/yandexApi.ts#YandexApi.diskResourcesDelete~e6"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/yandexApi.ts#YandexApi.diskResourcesFiles~e27"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/yandexApi.ts#YandexApi.diskResourcesPatch~e12"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/yandexApi.ts#YandexApi.diskResourcesPut~e12"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/yandexApi.ts#YandexApi.diskResources~e28"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "pro/src/yandexApi.ts#YandexApi.disk~e0"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "scripts/fetch-turso-addons.ts~e110"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/configPersist.ts#messyConfigToNormal~e11"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/configPersist.ts#messyConfigToNormal~e26"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/configPersist.ts#messyConfigToNormal~e36"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/encryptOpenSSL.ts#decryptArrayBuffer~e45"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/encryptOpenSSL.ts#encryptArrayBuffer~e49"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/encryptRClone.ts#CipherRclone.constructor~e24"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/encryptRClone.ts#CipherRclone.constructor~e28"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/encryptRClone.ts#CipherRclone.decryptContentByCallingWorker~f0~f0~e0"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/encryptRClone.ts#CipherRclone.decryptNameByCallingWorker~f0~f0~e0"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/encryptRClone.ts#CipherRclone.encryptContentByCallingWorker~f0~f0~e0"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/encryptRClone.ts#CipherRclone.encryptNameByCallingWorker~f0~f0~e0"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/encryptRClone.ts#CipherRclone.prepareByCallingWorker~f0~f0~e0"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/encryptRClone.worker.ts#ctx~e0"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/encryptRClone.worker.ts~f0~e4"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsDropbox.ts#FakeFsDropbox._mkdirFromRoot~e21"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsDropbox.ts#FakeFsDropbox._readFileFromRoot~e15"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsDropbox.ts#FakeFsDropbox._readFileFromRoot~e18"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsDropbox.ts#FakeFsDropbox._readFileFromRoot~e20"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsDropbox.ts#FakeFsDropbox._readFileFromRoot~e30"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsDropbox.ts#FakeFsDropbox._readFileFromRoot~e33"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsDropbox.ts#FakeFsDropbox._readFileFromRoot~e35"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsDropbox.ts#fromDropboxItemToEntity~e24"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsDropbox.ts#fromDropboxItemToEntity~e49"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsDropbox.ts#getAuthUrlAndVerifier~e15"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsDropbox.ts#retryReq~e36"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsDropbox.ts#sendAuthReq~e15"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsDropbox.ts#sendRefreshTokenReq~e16"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsOnedrive.ts#FakeFsOnedrive._init~e28"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsOnedrive.ts#FakeFsOnedrive._putArrayBuffer~e26"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsOnedrive.ts#FakeFsOnedrive._putArrayBuffer~e44"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsOnedrive.ts#FakeFsOnedrive._putUint8ArrayByRange~e39"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsOnedrive.ts#FakeFsOnedrive._putUint8ArrayByRange~e67"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsOnedrive.ts#FakeFsOnedrive._statFromRoot~e6"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsOnedrive.ts#FakeFsOnedrive._writeFileFromRoot~e67"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsOnedrive.ts#FakeFsOnedrive._writeFileFromRoot~e85"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsOnedrive.ts#FakeFsOnedrive.walkPartial~e12"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsOnedrive.ts#FakeFsOnedrive.walk~e13"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsOnedrive.ts#FakeFsOnedrive.walk~e33"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsOnedrive.ts#MyAuthProvider.getAccessToken~e40"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsOnedrive.ts#MyAuthProvider.getAccessToken~e42"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsOnedrive.ts#MyAuthProvider.getAccessToken~e53"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsOnedrive.ts#sendAuthReq~e31"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsOnedrive.ts#sendAuthReq~e33"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsOnedrive.ts#sendRefreshTokenReq~e29"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsOnedrive.ts#sendRefreshTokenReq~e31"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsS3.ts#FakeFsS3._walkFromRoot~e0"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsS3.ts#FakeFsS3._walkFromRoot~e19"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsS3.ts#FakeFsS3.checkConnect~e0"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsS3.ts#getS3Client~f0~f0~e3"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsWebdav.ts#DEFAULT_WEBDAV_CONFIG~e0"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsWebdav.ts#FakeFsWebdav._readFileFromRoot~e0"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsWebdav.ts#FakeFsWebdav._statFromRoot~e0"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsWebdav.ts#FakeFsWebdav.walkPartial~e4"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsWebdav.ts#FakeFsWebdav.walk~e134"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsWebdav.ts#FakeFsWebdav.walk~e4"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsWebdav.ts#FakeFsWebdav.walk~e75"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsWebdav.ts#FakeFsWebdav.walk~f0~e0"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/fsWebdav.ts~f0~e33"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/i18n.ts#I18n._get~e17"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/i18n.ts#I18n._get~e32"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/main.ts#RemotelySavePlugin.onload~f5~e49"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/main.ts#RemotelySavePlugin.onload~f5~e69"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/main.ts#RemotelySavePlugin.onload~f6~e49"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/main.ts#RemotelySavePlugin.onload~f6~e69"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/main.ts#RemotelySavePlugin.onload~f9~e40"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/main.ts#RemotelySavePlugin.syncRun~e157"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/metadataOnRemote.ts#deserializeMetadataOnRemote~e41"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/metadataOnRemote.ts#deserializeMetadataOnRemote~e51"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/metadataOnRemote.ts#deserializeMetadataOnRemote~e59"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/misc.ts#changeMobileStatusBar~e0"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/misc.ts#changeMobileStatusBar~e45"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/misc.ts#changeMobileStatusBar~e7"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/misc.ts#changeMobileStatusBar~f0~e11"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/misc.ts#changeMobileStatusBar~f0~e36"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/misc.ts#statFix~e33"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/misc.ts#statFix~e52"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/misc.ts#unixTimeToStr~e22"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/profiler.ts#Profiler.toString~e66"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/settings.ts#RemotelySaveSettingTab.display~f25~f0~e1"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/settings.ts#RemotelySaveSettingTab.display~f30~f0~e1"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/settings.ts#RemotelySaveSettingTab.display~f42~e44"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/settings.ts#RemotelySaveSettingTab.display~f42~f0~e1"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/settings.ts#RemotelySaveSettingTab.display~f45~f0~e1"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/settings.ts#RemotelySaveSettingTab.display~f58~f0~e1"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/settings.ts#RemotelySaveSettingTab.display~f59~f0~e1"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/settings.ts#RemotelySaveSettingTab.display~f62~f0~e1"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "src/tursoBootstrap.ts#downloadBinaryViaNodeHttps~f1~f0~f0~e7"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "tests/configPersist.test.ts#DEFAULT_SETTINGS~e1"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "tests/configPersist.test.ts#DEFAULT_SETTINGS~e10"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "tests/configPersist.test.ts#DEFAULT_SETTINGS~e11"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "tests/configPersist.test.ts#DEFAULT_SETTINGS~e12"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "tests/configPersist.test.ts#DEFAULT_SETTINGS~e2"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "tests/configPersist.test.ts#DEFAULT_SETTINGS~e3"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "tests/configPersist.test.ts#DEFAULT_SETTINGS~e4"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "tests/configPersist.test.ts#DEFAULT_SETTINGS~e5"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "tests/configPersist.test.ts#DEFAULT_SETTINGS~e6"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "tests/configPersist.test.ts#DEFAULT_SETTINGS~e7"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "tests/configPersist.test.ts#DEFAULT_SETTINGS~e8"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "tests/configPersist.test.ts#DEFAULT_SETTINGS~e9"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "tests/encryptOpenSSL.test.ts~f0~f9~e1"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "tests/misc.test.ts~f1~f5~e38"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "tests/misc.test.ts~f1~f5~e49"
+      }
+    },
+    {
+      "rule": "pstack-no-unjustified-as-cast",
+      "bindings": {
+        "E": "tests/misc.test.ts~f5~f0~e1"
+      }
+    },
+    {
+      "rule": "pstack-no-unsafe-record",
+      "bindings": {
+        "T": "pro/src/yandexApi.ts#Resource~t16",
+        "V": "pro/src/yandexApi.ts#Resource~t22"
+      }
+    },
+    {
+      "rule": "pstack-suppression-says-why",
+      "bindings": {
+        "Text": "biome-ignore lint/correctness/noConstantCondition: <explanation>"
+      },
+      "count": 2
+    },
+    {
+      "rule": "pstack-suppression-says-why",
+      "bindings": {
+        "Text": "biome-ignore lint/suspicious/noShadowRestrictedNames: <explanation>"
+      },
+      "count": 3
+    },
+    {
+      "rule": "typescript/catch-log-and-continue",
+      "bindings": {
+        "Block": 5380,
+        "Call": "src/main.ts#RemotelySavePlugin.onunload~e84",
+        "CallNode": 5382,
+        "Catch": 5377,
+        "Console": "src/main.ts#RemotelySavePlugin.onunload~e88",
+        "Mem": "src/main.ts#RemotelySavePlugin.onunload~e85",
+        "Stmt": 5381
+      }
+    },
+    {
+      "rule": "typescript/catch-log-and-continue",
+      "bindings": {
+        "Block": 9020,
+        "Call": "src/main.ts#RemotelySavePlugin.enableAutoClearSyncPlanHist~f0~e12",
+        "CallNode": 9022,
+        "Catch": 9017,
+        "Console": "src/main.ts#RemotelySavePlugin.enableAutoClearSyncPlanHist~f0~e16",
+        "Mem": "src/main.ts#RemotelySavePlugin.enableAutoClearSyncPlanHist~f0~e13",
+        "Stmt": 9021
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "pro/src/baseTypesPro.ts~c10",
+        "Text": "/////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "pro/src/baseTypesPro.ts~c12",
+        "Text": "////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "pro/src/baseTypesPro.ts~c13",
+        "Text": "/////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "pro/src/baseTypesPro.ts~c15",
+        "Text": "////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "pro/src/baseTypesPro.ts~c16",
+        "Text": "/////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "pro/src/baseTypesPro.ts~c18",
+        "Text": "////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "pro/src/baseTypesPro.ts~c20",
+        "Text": "/////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "pro/src/baseTypesPro.ts~c22",
+        "Text": "////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "pro/src/baseTypesPro.ts~c23",
+        "Text": "/////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "pro/src/baseTypesPro.ts~c25",
+        "Text": "////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "pro/src/baseTypesPro.ts~c26",
+        "Text": "/////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "pro/src/baseTypesPro.ts~c28",
+        "Text": "////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "pro/src/baseTypesPro.ts~c29",
+        "Text": "/////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "pro/src/baseTypesPro.ts~c3",
+        "Text": "/////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "pro/src/baseTypesPro.ts~c31",
+        "Text": "////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "pro/src/baseTypesPro.ts~c5",
+        "Text": "////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "pro/src/baseTypesPro.ts~c6",
+        "Text": "/////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "pro/src/baseTypesPro.ts~c8",
+        "Text": "////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "pro/src/fsOnedriveFull.ts~c2",
+        "Text": "//////////////////////////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "pro/src/fsOnedriveFull.ts~c28",
+        "Text": "//////////////////////////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "pro/src/fsOnedriveFull.ts~c30",
+        "Text": "//////////////////////////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "pro/src/fsOnedriveFull.ts~c39",
+        "Text": "//////////////////////////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "pro/src/fsOnedriveFull.ts~c4",
+        "Text": "//////////////////////////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "pro/src/fsOnedriveFull.ts~c41",
+        "Text": "//////////////////////////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "pro/src/yandexApi.ts~c4",
+        "Text": "////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "pro/src/yandexApi.ts~c7",
+        "Text": "////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/fsDropbox.ts~c10",
+        "Text": "//////////////////////////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/fsDropbox.ts~c12",
+        "Text": "//////////////////////////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/fsDropbox.ts~c17",
+        "Text": "//////////////////////////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/fsDropbox.ts~c20",
+        "Text": "//////////////////////////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/fsDropbox.ts~c22",
+        "Text": "//////////////////////////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/fsDropbox.ts~c24",
+        "Text": "//////////////////////////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/fsOnedrive.ts~c0",
+        "Text": "//////////////////////////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/fsOnedrive.ts~c2",
+        "Text": "//////////////////////////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/fsOnedrive.ts~c26",
+        "Text": "//////////////////////////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/fsOnedrive.ts~c28",
+        "Text": "//////////////////////////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/fsOnedrive.ts~c56",
+        "Text": "//////////////////////////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/fsOnedrive.ts~c58",
+        "Text": "//////////////////////////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/fsS3.ts~c10",
+        "Text": "//////////////////////////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/fsS3.ts~c2",
+        "Text": "//////////////////////////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/fsS3.ts~c4",
+        "Text": "//////////////////////////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/fsS3.ts~c8",
+        "Text": "//////////////////////////////////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/settings.ts~c11",
+        "Text": "////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/settings.ts~c13",
+        "Text": "////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/settings.ts~c15",
+        "Text": "////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/settings.ts~c17",
+        "Text": "////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/settings.ts~c18",
+        "Text": "////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/settings.ts~c20",
+        "Text": "////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/settings.ts~c21",
+        "Text": "////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/settings.ts~c23",
+        "Text": "////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/settings.ts~c24",
+        "Text": "////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/settings.ts~c26",
+        "Text": "////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/settings.ts~c33",
+        "Text": "////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/settings.ts~c35",
+        "Text": "////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/settings.ts~c37",
+        "Text": "////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/settings.ts~c39",
+        "Text": "////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/settings.ts~c40",
+        "Text": "////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/settings.ts~c42",
+        "Text": "////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/settings.ts~c43",
+        "Text": "////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/settings.ts~c45",
+        "Text": "////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/settings.ts~c46",
+        "Text": "////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/settings.ts~c48",
+        "Text": "////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/settings.ts~c49",
+        "Text": "////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/settings.ts~c51",
+        "Text": "////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/settings.ts~c52",
+        "Text": "////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/settings.ts~c54",
+        "Text": "////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/settings.ts~c55",
+        "Text": "////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/settings.ts~c57",
+        "Text": "////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/settings.ts~c58",
+        "Text": "////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/settings.ts~c60",
+        "Text": "////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/settings.ts~c63",
+        "Text": "////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/settings.ts~c65",
+        "Text": "////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/settings.ts~c70",
+        "Text": "////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/settings.ts~c72",
+        "Text": "////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/settings.ts~c76",
+        "Text": "////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/settings.ts~c78",
+        "Text": "////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/settings.ts~c80",
+        "Text": "////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/settings.ts~c82",
+        "Text": "////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/settings.ts~c83",
+        "Text": "////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-banner",
+      "bindings": {
+        "C": "src/settings.ts~c85",
+        "Text": "////////////////////////////////////////////////"
+      }
+    },
+    {
+      "rule": "typescript/comment-change-narration",
+      "bindings": {
+        "C": "pro/src/sync.ts~c142",
+        "Text": "so we do not check remote.mtimeCli for now.."
+      }
+    },
+    {
+      "rule": "typescript/comment-change-narration",
+      "bindings": {
+        "C": "src/main.ts~c44",
+        "Text": "likely to be inherited from the old version"
+      }
+    },
+    {
+      "rule": "typescript/comment-emoji",
+      "bindings": {
+        "C": "src/misc.ts~c11",
+        "Text": "iOS Safari could decrypt string with invalid password!\nSo we need an extra way to test the decrypted result.\nOne simple way is testing the result are \"valid\", printable chars or not.\n\nhttps://stackoverflow.com/questions/6198986\nhttps://www.regular-expressions.info/unicode.html\nManual test shows that emojis like '🍎' match '\\\\p{Cs}',\nso we need to write the regrex in a form that \\p{C} minus \\p{Cs}\n@param a"
+      }
+    },
+    {
+      "rule": "typescript/comment-empty-label",
+      "bindings": {
+        "C": "src/main.ts~c6"
+      }
+    },
+    {
+      "rule": "typescript/comment-legacy",
+      "bindings": {
+        "C": "src/settings.ts~c67",
+        "Text": "for backward compatibility, we need to use a number representing seconds"
+      }
+    },
+    {
+      "rule": "typescript/comment-restates-code",
+      "bindings": {
+        "C": "pro/src/conflictLogic.ts~c36",
+        "Kind": "line"
+      }
+    },
+    {
+      "rule": "typescript/comment-restates-code",
+      "bindings": {
+        "C": "pro/src/fsBox.ts~c18",
+        "Kind": "line"
+      }
+    },
+    {
+      "rule": "typescript/comment-restates-code",
+      "bindings": {
+        "C": "pro/src/fsBox.ts~c20",
+        "Kind": "line"
+      }
+    },
+    {
+      "rule": "typescript/comment-restates-code",
+      "bindings": {
+        "C": "pro/src/fsGoogleDrive.ts~c12",
+        "Kind": "line"
+      }
+    },
+    {
+      "rule": "typescript/comment-restates-code",
+      "bindings": {
+        "C": "pro/src/fsGoogleDrive.ts~c18",
+        "Kind": "line"
+      }
+    },
+    {
+      "rule": "typescript/comment-restates-code",
+      "bindings": {
+        "C": "pro/src/fsKoofr.ts~c22",
+        "Kind": "line"
+      }
+    },
+    {
+      "rule": "typescript/comment-restates-code",
+      "bindings": {
+        "C": "pro/src/fsYandexDisk.ts~c12",
+        "Kind": "line"
+      }
+    },
+    {
+      "rule": "typescript/comment-restates-code",
+      "bindings": {
+        "C": "src/fsDropbox.ts~c5",
+        "Kind": "line"
+      }
+    },
+    {
+      "rule": "typescript/comment-restates-code",
+      "bindings": {
+        "C": "src/fsLocal.ts~c12",
+        "Kind": "line"
+      }
+    },
+    {
+      "rule": "typescript/comment-restates-code",
+      "bindings": {
+        "C": "src/fsOnedrive.ts~c48",
+        "Kind": "line"
+      }
+    },
+    {
+      "rule": "typescript/comment-restates-code",
+      "bindings": {
+        "C": "src/fsWebdav.ts~c88",
+        "Kind": "line"
+      }
+    },
+    {
+      "rule": "typescript/comment-restates-code",
+      "bindings": {
+        "C": "src/main.ts~c56",
+        "Kind": "line"
+      }
+    },
+    {
+      "rule": "typescript/comment-restates-code",
+      "bindings": {
+        "C": "src/misc.ts~c50",
+        "Kind": "line"
+      }
+    },
+    {
+      "rule": "typescript/comment-restates-code",
+      "bindings": {
+        "C": "src/settings.ts~c66",
+        "Kind": "line"
+      }
+    },
+    {
+      "rule": "typescript/comment-tracker-reference",
+      "bindings": {
+        "C": "src/fsDropbox.ts~c2",
+        "Text": "https://github.com/remotely-save/remotely-save/issues/567\nhttps://www.dropboxforum.com/t5/Dropbox-API-Support-Feedback/Case-Sensitivity-in-API-2/td-p/191279\n@param entities"
+      }
+    },
+    {
+      "rule": "typescript/comment-tracker-reference",
+      "bindings": {
+        "C": "src/fsS3.ts~c13",
+        "Text": "The Body of resp of aws GetObject has mix types\nand we want to get ArrayBuffer here.\nSee https://github.com/aws/aws-sdk-js-v3/issues/1877\n@param b The Body of GetObject\n@returns Promise<ArrayBuffer>"
+      }
+    },
+    {
+      "rule": "typescript/comment-tracker-reference",
+      "bindings": {
+        "C": "src/misc.ts~c47",
+        "Text": "https://github.com/remotely-save/remotely-save/issues/567\nhttps://www.dropboxforum.com/t5/Dropbox-API-Support-Feedback/Case-Sensitivity-in-API-2/td-p/191279\n@param entities"
+      }
+    },
+    {
+      "rule": "typescript/comment-vague-todo",
+      "bindings": {
+        "C": "pro/src/fsBox.ts~c48",
+        "Text": "xxx/ => [\"xxx\"]"
+      }
+    },
+    {
+      "rule": "typescript/comment-vague-todo",
+      "bindings": {
+        "C": "pro/src/fsBox.ts~c68",
+        "Text": "TODO: parallel"
+      }
+    },
+    {
+      "rule": "typescript/comment-vague-todo",
+      "bindings": {
+        "C": "pro/src/fsGoogleDrive.ts~c45",
+        "Text": "xxx/ => [\"xxx\"]"
+      }
+    },
+    {
+      "rule": "typescript/comment-vague-todo",
+      "bindings": {
+        "C": "pro/src/fsGoogleDrive.ts~c61",
+        "Text": "TODO: parallel"
+      }
+    },
+    {
+      "rule": "typescript/comment-vague-todo",
+      "bindings": {
+        "C": "pro/src/fsGoogleDrive.ts~c64",
+        "Text": "TODO: what's this??"
+      }
+    },
+    {
+      "rule": "typescript/comment-vague-todo",
+      "bindings": {
+        "C": "pro/src/fsOnedriveFull.ts~c55",
+        "Text": "TODO:"
+      }
+    },
+    {
+      "rule": "typescript/comment-vague-todo",
+      "bindings": {
+        "C": "pro/src/fsOnedriveFull.ts~c62",
+        "Text": "TODO:"
+      }
+    },
+    {
+      "rule": "typescript/comment-vague-todo",
+      "bindings": {
+        "C": "pro/src/fsPCloud.ts~c26",
+        "Text": "xxx/ => [\"xxx\"]"
+      }
+    },
+    {
+      "rule": "typescript/comment-vague-todo",
+      "bindings": {
+        "C": "pro/src/fsYandexDisk.ts~c30",
+        "Text": "TODO: which token?"
+      }
+    },
+    {
+      "rule": "typescript/comment-vague-todo",
+      "bindings": {
+        "C": "pro/src/settingsPro.ts~c3",
+        "Text": "TODO: i18n"
+      }
+    },
+    {
+      "rule": "typescript/comment-vague-todo",
+      "bindings": {
+        "C": "pro/src/sync.ts~c139",
+        "Text": "TODO:"
+      }
+    },
+    {
+      "rule": "typescript/comment-vague-todo",
+      "bindings": {
+        "C": "pro/src/sync.ts~c54",
+        "Text": "TODO: abstraction leaking?"
+      }
+    },
+    {
+      "rule": "typescript/comment-vague-todo",
+      "bindings": {
+        "C": "pro/src/sync.ts~c66",
+        "Text": "TODO: abstraction leaking?"
+      }
+    },
+    {
+      "rule": "typescript/comment-vague-todo",
+      "bindings": {
+        "C": "src/fsOnedrive.ts~c72",
+        "Text": "TODO:"
+      }
+    },
+    {
+      "rule": "typescript/comment-vague-todo",
+      "bindings": {
+        "C": "src/fsOnedrive.ts~c79",
+        "Text": "TODO:"
+      }
+    },
+    {
+      "rule": "typescript/comment-vague-todo",
+      "bindings": {
+        "C": "src/fsWebdav.ts~c92",
+        "Text": "TODO: setting X-OC-Mtime"
+      }
+    },
+    {
+      "rule": "typescript/comment-vague-todo",
+      "bindings": {
+        "C": "src/fsWebdav.ts~c99",
+        "Text": "TODO: parallel"
+      }
+    },
+    {
+      "rule": "typescript/no-empty-catch",
+      "bindings": {
+        "B": 336,
+        "C": 335
+      }
+    },
+    {
+      "rule": "typescript/no-empty-catch",
+      "bindings": {
+        "B": 1359,
+        "C": 1356
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/account.ts#checkProRunnableAndFixInplace~t2~t3"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/account.ts#getAccessToken~t1~t3"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/account.ts#getAndSaveProEmail~t2~t3"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/account.ts#getAndSaveProFeatures~t2~t3"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/account.ts#sendAuthReq~t2"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/account.ts#setConfigBySuccessfullAuthInplace~t2~t3"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/conflictLogic.ts#getLCSText~t4"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/conflictLogic.ts#tryDuplicateFileForDiffSizes~f0~t4"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/conflictLogic.ts#tryDuplicateFileForDiffSizes~f1~t4"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/conflictLogic.ts#tryDuplicateFileForSameSizes~f0~t4"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/conflictLogic.ts#tryDuplicateFileForSameSizes~f1~t4"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/conflictLogic.ts#tryDuplicateFile~f0~t4"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/conflictLogic.ts#tryDuplicateFile~f1~t4"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsAzureBlobStorage.ts#FakeFsAzureBlobStorage.checkConnect~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsAzureBlobStorage.ts#FakeFsAzureBlobStorage.revokeAuth~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsBox.ts#FakeFsBox.checkConnect~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsBox.ts#FakeFsBox.constructor~t2~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsBox.ts#FakeFsBox.revokeAuth~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsBox.ts#FakeFsBox.saveUpdatedConfigFunc~t0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsBox.ts#fromRawResponseToEntity~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsBox.ts#sendAuthReq~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsBox.ts#setConfigBySuccessfullAuthInplace~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsBox.ts#setConfigBySuccessfullAuthInplace~t2~t3"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsGoogleDrive.ts#FakeFsGoogleDrive._init~t4"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsGoogleDrive.ts#FakeFsGoogleDrive.checkConnect~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsGoogleDrive.ts#FakeFsGoogleDrive.constructor~t2~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsGoogleDrive.ts#FakeFsGoogleDrive.mkdir~t15"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsGoogleDrive.ts#FakeFsGoogleDrive.revokeAuth~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsGoogleDrive.ts#FakeFsGoogleDrive.saveUpdatedConfigFunc~t0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsGoogleDrive.ts#FakeFsGoogleDrive.writeFile~t12"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsGoogleDrive.ts#FakeFsGoogleDrive.writeFile~t14"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsKoofr.ts#FakeFsKoofr.checkConnect~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsKoofr.ts#FakeFsKoofr.constructor~t2~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsKoofr.ts#FakeFsKoofr.revokeAuth~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsKoofr.ts#FakeFsKoofr.saveUpdatedConfigFunc~t0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsKoofr.ts#FakeFsKoofr.writeFile~t6"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsKoofr.ts#fromFileToEntity~t3"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsKoofr.ts#fromItemToEntity~t2"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsKoofr.ts#getAuthMiddleware~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsKoofr.ts#sendAuthReq~t2"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsKoofr.ts#setConfigBySuccessfullAuthInplace~t2~t3"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsOnedriveFull.ts#FakeFsOnedriveFull._mkdirFromRoot~t5"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsOnedriveFull.ts#FakeFsOnedriveFull._patchJson~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsOnedriveFull.ts#FakeFsOnedriveFull._postJson~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsOnedriveFull.ts#FakeFsOnedriveFull._writeFileFromRoot~t11"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsOnedriveFull.ts#FakeFsOnedriveFull.checkConnect~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsOnedriveFull.ts#FakeFsOnedriveFull.constructor~t2~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsOnedriveFull.ts#FakeFsOnedriveFull.saveUpdatedConfigFunc~t0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsOnedriveFull.ts#MyAuthProvider.constructor~t1~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsOnedriveFull.ts#MyAuthProvider.getAccessToken~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsOnedriveFull.ts#MyAuthProvider.saveUpdatedConfigFunc~t0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsOnedriveFull.ts#sendAuthReq~t4"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsOnedriveFull.ts#setConfigBySuccessfullAuthInplace~t2~t3"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsPCloud.ts#FakeFsPCloud.checkConnect~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsPCloud.ts#FakeFsPCloud.constructor~t2~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsPCloud.ts#FakeFsPCloud.constructor~t3"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsPCloud.ts#FakeFsPCloud.revokeAuth~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsPCloud.ts#FakeFsPCloud.saveUpdatedConfigFunc~t0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsPCloud.ts#sendAuthReq~t2"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsPCloud.ts#setConfigBySuccessfullAuthInplace~t3~t3"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsYandexDisk.ts#FakeFsYandexDisk.checkConnect~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsYandexDisk.ts#FakeFsYandexDisk.constructor~t2~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsYandexDisk.ts#FakeFsYandexDisk.revokeAuth~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsYandexDisk.ts#FakeFsYandexDisk.saveUpdatedConfigFunc~t0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsYandexDisk.ts#sendAuthReq~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsYandexDisk.ts#setConfigBySuccessfullAuthInplace~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/fsYandexDisk.ts#setConfigBySuccessfullAuthInplace~t2~t3"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsAzureBlobStorage.ts#ChangeAzureBlobStorageRemotePrefixModal.onOpen~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsAzureBlobStorage.ts#generateAzureBlobStorageSettingsPart~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsAzureBlobStorage.ts#generateAzureBlobStorageSettingsPart~f9~f0~f0~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsAzureBlobStorage.ts#generateAzureBlobStorageSettingsPart~t3~t3"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsBox.ts#BoxAuthModal.constructor~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsBox.ts#BoxAuthModal.t~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsBox.ts#BoxRevokeAuthModal.constructor~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsBox.ts#BoxRevokeAuthModal.t~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsBox.ts#generateBoxSettingsPart~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsBox.ts#generateBoxSettingsPart~f7~f0~f0~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsBox.ts#generateBoxSettingsPart~t3~t3"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsClearDupFiles.ts#ClearDupFilesModal.constructor~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsClearDupFiles.ts#ClearDupFilesModal.t~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsClearDupFiles.ts#generateClearDupFilesSettingsPart~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsGoogleDrive.ts#GoogleDriveAuthModal.constructor~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsGoogleDrive.ts#GoogleDriveAuthModal.t~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsGoogleDrive.ts#GoogleDriveRevokeAuthModal.constructor~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsGoogleDrive.ts#GoogleDriveRevokeAuthModal.t~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsGoogleDrive.ts#generateGoogleDriveSettingsPart~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsGoogleDrive.ts#generateGoogleDriveSettingsPart~f7~f0~f0~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsGoogleDrive.ts#generateGoogleDriveSettingsPart~t3~t3"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsKoofr.ts#KoofrAuthModal.constructor~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsKoofr.ts#KoofrAuthModal.t~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsKoofr.ts#KoofrRevokeAuthModal.constructor~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsKoofr.ts#KoofrRevokeAuthModal.t~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsKoofr.ts#generateKoofrSettingsPart~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsKoofr.ts#generateKoofrSettingsPart~f7~f0~f0~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsKoofr.ts#generateKoofrSettingsPart~t3~t3"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsOnedriveFull.ts#OnedriveFullAuthModal.onOpen~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsOnedriveFull.ts#OnedriveFullRevokeAuthModal.onOpen~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsOnedriveFull.ts#generateOnedriveFullSettingsPart~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsOnedriveFull.ts#generateOnedriveFullSettingsPart~f7~f0~f0~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsOnedriveFull.ts#generateOnedriveFullSettingsPart~t3~t3"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsPCloud.ts#PCloudAuthModal.constructor~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsPCloud.ts#PCloudAuthModal.t~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsPCloud.ts#PCloudRevokeAuthModal.constructor~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsPCloud.ts#PCloudRevokeAuthModal.t~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsPCloud.ts#generatePCloudSettingsPart~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsPCloud.ts#generatePCloudSettingsPart~f7~f0~f0~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsPCloud.ts#generatePCloudSettingsPart~t3~t3"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsPro.ts#ProAuthModal.constructor~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsPro.ts#ProAuthModal.onOpen~f2~f0~f0~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsPro.ts#ProAuthModal.t~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsPro.ts#ProRevokeAuthModal.constructor~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsPro.ts#ProRevokeAuthModal.t~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsPro.ts#generateProSettingsPart~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsPro.ts#generateProSettingsPart~t3~t3"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsYandexDisk.ts#YandexDiskAuthModal.constructor~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsYandexDisk.ts#YandexDiskAuthModal.t~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsYandexDisk.ts#YandexDiskRevokeAuthModal.constructor~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsYandexDisk.ts#YandexDiskRevokeAuthModal.t~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsYandexDisk.ts#generateYandexDiskSettingsPart~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsYandexDisk.ts#generateYandexDiskSettingsPart~f7~f0~f0~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/settingsYandexDisk.ts#generateYandexDiskSettingsPart~t3~t3"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/sync.ts#doActualSync~t12"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/sync.ts#syncer~f1~t3"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/sync.ts#syncer~f2~t3"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/sync.ts#syncer~f3~t3"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/sync.ts#syncer~f4~t3"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/sync.ts#syncer~t11~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/sync.ts#syncer~t13"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/sync.ts#syncer~t19"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/yandexApi.ts#Resource~t21"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/yandexApi.ts#Resource~t22"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "pro/src/yandexApi.ts#YandexApi._api~t4"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/configPersist.ts#messyConfigToNormal~t11"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/configPersist.ts#messyConfigToNormal~t9"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/encryptRClone.ts#CipherRclone.constructor~t3"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/encryptRClone.ts#RecvMsg~t3"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/encryptRClone.worker.ts#ctx~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/encryptRClone.worker.ts~f0~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsAll.ts#FakeFs.checkConnectCommonOps~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsAll.ts#FakeFs.checkConnect~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsAll.ts#FakeFs.revokeAuth~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsDropbox.ts#FakeFsDropbox._readFileFromRoot~t3"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsDropbox.ts#FakeFsDropbox._readFileFromRoot~t5"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsDropbox.ts#FakeFsDropbox._readFileFromRoot~t6"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsDropbox.ts#FakeFsDropbox._readFileFromRoot~t8"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsDropbox.ts#FakeFsDropbox.checkConnect~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsDropbox.ts#FakeFsDropbox.constructor~t2~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsDropbox.ts#FakeFsDropbox.saveUpdatedConfigFunc~t0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsDropbox.ts#getAuthUrlAndVerifier~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsDropbox.ts#sendAuthReq~t3"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsDropbox.ts#setConfigBySuccessfullAuthInplace~t2~t3"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsEncrypt.ts#FakeFsEncrypt.checkConnect~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsEncrypt.ts#FakeFsEncrypt.revokeAuth~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsGetter.ts#getClient~t2~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsLocal.ts#FakeFsLocal.checkConnect~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsLocal.ts#FakeFsLocal.revokeAuth~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsMock.ts#FakeFsMock.checkConnect~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsMock.ts#FakeFsMock.revokeAuth~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsOnedrive.ts#FakeFsOnedrive._mkdirFromRoot~t5"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsOnedrive.ts#FakeFsOnedrive._patchJson~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsOnedrive.ts#FakeFsOnedrive._postJson~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsOnedrive.ts#FakeFsOnedrive._writeFileFromRoot~t11"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsOnedrive.ts#FakeFsOnedrive.checkConnect~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsOnedrive.ts#FakeFsOnedrive.constructor~t2~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsOnedrive.ts#FakeFsOnedrive.saveUpdatedConfigFunc~t0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsOnedrive.ts#MyAuthProvider.constructor~t1~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsOnedrive.ts#MyAuthProvider.getAccessToken~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsOnedrive.ts#MyAuthProvider.saveUpdatedConfigFunc~t0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsOnedrive.ts#sendAuthReq~t4"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsOnedrive.ts#setConfigBySuccessfullAuthInplace~t2~t3"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsS3.ts#FakeFsS3.checkConnect~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsS3.ts#FakeFsS3.checkConnect~t4"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsS3.ts#ObsHttpHandler.handle~t11"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsS3.ts#getS3Client~f0~f0~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsWebdav.ts#FakeFsWebdav._writeFileFromRootFull~f0~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsWebdav.ts#FakeFsWebdav.checkConnect~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsWebdav.ts#FakeFsWebdav.constructor~t2~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsWebdav.ts#FakeFsWebdav.saveUpdatedConfigFunc~t0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsWebdis.ts#FakeFsWebdis.checkConnect~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsWebdis.ts#FakeFsWebdis.checkConnect~t3"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsWebdis.ts#FakeFsWebdis.constructor~t2~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsWebdis.ts#FakeFsWebdis.revokeAuth~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/fsWebdis.ts#FakeFsWebdis.saveUpdatedConfigFunc~t0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/main.ts#RemotelySavePlugin.enableCheckingFileStat~f0~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/main.ts#RemotelySavePlugin.onload~f10~f1~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/main.ts#RemotelySavePlugin.onload~f11~f1~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/main.ts#RemotelySavePlugin.onload~f1~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/main.ts#RemotelySavePlugin.onload~f4~f1~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/main.ts#RemotelySavePlugin.onload~f5~f1~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/main.ts#RemotelySavePlugin.onload~f5~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/main.ts#RemotelySavePlugin.onload~f6~f1~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/main.ts#RemotelySavePlugin.onload~f6~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/main.ts#RemotelySavePlugin.onload~f7~f1~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/main.ts#RemotelySavePlugin.onload~f8~f1~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/main.ts#RemotelySavePlugin.onload~f9~f1~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/main.ts#RemotelySavePlugin.onload~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/main.ts#RemotelySavePlugin.setCurrSyncMsg~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/main.ts#RemotelySavePlugin.syncRun~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/main.ts#RemotelySavePlugin.updateLastSyncMsg~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/main.ts#getStatusBarShortMsgFromSyncSource~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/metadataOnRemote.ts#deserializeMetadataOnRemote~t3"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/metadataOnRemote.ts#deserializeMetadataOnRemote~t6"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/misc.ts#getCircularReplacer~f0~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/misc.ts#getCircularReplacer~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/misc.ts#getTypeName~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/misc.ts#roughSizeOfObject~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/misc.ts#roughSizeOfObject~t2"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/misc.ts#statFix~t2"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/misc.ts#statFix~t3"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/misc.ts#toText~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/misc.ts~f0~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/misc.ts~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/profiler.ts#Profiler.insertSize~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/settings.ts#ChangeRemoteBaseDirModal.onOpen~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/settings.ts#ChangeS3RemotePrefixModal.onOpen~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/settings.ts#DropboxAuthModal.onOpen~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/settings.ts#DropboxAuthModal.onOpen~f5~f0~f0~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/settings.ts#EncryptionMethodModal.onOpen~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/settings.ts#ExportSettingsQrCodeModal.onOpen~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/settings.ts#OnedriveAuthModal.onOpen~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/settings.ts#OnedriveRevokeAuthModal.onOpen~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/settings.ts#PasswordModal.onOpen~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/settings.ts#RemotelySaveSettingTab.display~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/settings.ts#RemotelySaveSettingTab.display~f14~f0~f0~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/settings.ts#RemotelySaveSettingTab.display~f20~f0~f0~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/settings.ts#RemotelySaveSettingTab.display~f25~f0~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/settings.ts#RemotelySaveSettingTab.display~f26~f0~f0~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/settings.ts#RemotelySaveSettingTab.display~f35~f0~f0~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/settings.ts#RemotelySaveSettingTab.display~f41~f0~f0~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/settings.ts#SyncConfigDirModal.onOpen~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "src/syncAlgoV3Notice.ts#SyncAlgoV3Modal.onOpen~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "tests/configPersist.test.ts#DEFAULT_SETTINGS~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "tests/configPersist.test.ts#DEFAULT_SETTINGS~t10"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "tests/configPersist.test.ts#DEFAULT_SETTINGS~t11"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "tests/configPersist.test.ts#DEFAULT_SETTINGS~t12"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "tests/configPersist.test.ts#DEFAULT_SETTINGS~t2"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "tests/configPersist.test.ts#DEFAULT_SETTINGS~t3"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "tests/configPersist.test.ts#DEFAULT_SETTINGS~t4"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "tests/configPersist.test.ts#DEFAULT_SETTINGS~t5"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "tests/configPersist.test.ts#DEFAULT_SETTINGS~t6"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "tests/configPersist.test.ts#DEFAULT_SETTINGS~t7"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "tests/configPersist.test.ts#DEFAULT_SETTINGS~t8"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "tests/configPersist.test.ts#DEFAULT_SETTINGS~t9"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "tests/encryptOpenSSL.test.ts~f0~f9~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "tests/misc.test.ts~f5~f0~t0"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "tests/misc.test.ts~f7~f0~t3"
+      }
+    },
+    {
+      "rule": "typescript/no-explicit-any",
+      "bindings": {
+        "T": "tests/misc.test.ts~f9~f0~t1"
+      }
+    },
+    {
+      "rule": "typescript/no-floating-promise-then",
+      "bindings": {
+        "Call": "src/tursoBootstrap.ts#downloadBinaryViaNodeHttps~f1~f0~e45",
+        "CallNode": 990,
+        "StmtNode": 989
+      }
+    },
+    {
+      "rule": "typescript/no-inner-html",
+      "bindings": {
+        "Assign": "src/misc.ts#stringToFragment~e4"
+      }
+    },
+    {
+      "rule": "typescript/no-inner-html",
+      "bindings": {
+        "Assign": "src/settings.ts#wrapTextWithPasswordHide~e9"
+      }
+    },
+    {
+      "rule": "typescript/no-inner-html",
+      "bindings": {
+        "Assign": "src/settings.ts#wrapTextWithPasswordHide~f0~e7"
+      }
+    },
+    {
+      "rule": "typescript/no-json-roundtrip-clone",
+      "bindings": {
+        "Json1": "pro/src/settingsOnedriveFull.ts#OnedriveFullRevokeAuthModal.onOpen~f1~f0~e7",
+        "Json2": "pro/src/settingsOnedriveFull.ts#OnedriveFullRevokeAuthModal.onOpen~f1~f0~e10",
+        "Parse": "pro/src/settingsOnedriveFull.ts#OnedriveFullRevokeAuthModal.onOpen~f1~f0~e1",
+        "ParseMem": "pro/src/settingsOnedriveFull.ts#OnedriveFullRevokeAuthModal.onOpen~f1~f0~e5",
+        "StrMem": "pro/src/settingsOnedriveFull.ts#OnedriveFullRevokeAuthModal.onOpen~f1~f0~e8",
+        "Stringify": "pro/src/settingsOnedriveFull.ts#OnedriveFullRevokeAuthModal.onOpen~f1~f0~e6"
+      }
+    },
+    {
+      "rule": "typescript/no-json-roundtrip-clone",
+      "bindings": {
+        "Json1": "src/settings.ts#OnedriveRevokeAuthModal.onOpen~f1~f0~e7",
+        "Json2": "src/settings.ts#OnedriveRevokeAuthModal.onOpen~f1~f0~e10",
+        "Parse": "src/settings.ts#OnedriveRevokeAuthModal.onOpen~f1~f0~e1",
+        "ParseMem": "src/settings.ts#OnedriveRevokeAuthModal.onOpen~f1~f0~e5",
+        "StrMem": "src/settings.ts#OnedriveRevokeAuthModal.onOpen~f1~f0~e8",
+        "Stringify": "src/settings.ts#OnedriveRevokeAuthModal.onOpen~f1~f0~e6"
+      }
+    },
+    {
+      "rule": "typescript/no-json-roundtrip-clone",
+      "bindings": {
+        "Json1": "src/settings.ts#RemotelySaveSettingTab.display~f15~f0~e21",
+        "Json2": "src/settings.ts#RemotelySaveSettingTab.display~f15~f0~e24",
+        "Parse": "src/settings.ts#RemotelySaveSettingTab.display~f15~f0~e15",
+        "ParseMem": "src/settings.ts#RemotelySaveSettingTab.display~f15~f0~e19",
+        "StrMem": "src/settings.ts#RemotelySaveSettingTab.display~f15~f0~e22",
+        "Stringify": "src/settings.ts#RemotelySaveSettingTab.display~f15~f0~e20"
+      }
+    },
+    {
+      "rule": "typescript/no-json-roundtrip-clone",
+      "bindings": {
+        "Json1": "src/settings.ts#RemotelySaveSettingTab.display~f16~f0~e7",
+        "Json2": "src/settings.ts#RemotelySaveSettingTab.display~f16~f0~e10",
+        "Parse": "src/settings.ts#RemotelySaveSettingTab.display~f16~f0~e1",
+        "ParseMem": "src/settings.ts#RemotelySaveSettingTab.display~f16~f0~e5",
+        "StrMem": "src/settings.ts#RemotelySaveSettingTab.display~f16~f0~e8",
+        "Stringify": "src/settings.ts#RemotelySaveSettingTab.display~f16~f0~e6"
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 85
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 100
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 108
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 202
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 283
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 301
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 382
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 435
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 442
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 450
+      },
+      "count": 2
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 456
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 464
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 485
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 505
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 510
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 511
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 518
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 519
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 521
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 534
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 547
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 552
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 556
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 562
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 601
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 603
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 628
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 631
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 638
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 670
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 671
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 674
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 721
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 726
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 771
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 785
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 787
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 807
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 813
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 818
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 825
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 831
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 895
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 900
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 940
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 1027
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 1036
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 1223
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 1263
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 1271
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 1275
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 1307
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 1314
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 1342
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 1419
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 1448
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 1525
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 1529
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 1561
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 1565
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 1581
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 1613
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 1617
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 1657
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 1662
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 1671
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 1699
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 1722
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 1739
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 1858
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 1900
+      },
+      "count": 2
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 1916
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 1973
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 2000
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 2017
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 2021
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 2032
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 2036
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 2103
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 2125
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 2232
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 2316
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 2466
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 2477
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 3048
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 3303
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 3495
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 3512
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 3533
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 3683
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 3778
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 4011
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 4247
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 4485
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 4491
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 5403
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 5417
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 5437
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 5447
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 5551
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 5611
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 5713
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 5725
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 5737
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 5741
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 5777
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 5826
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 5857
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 5861
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 5875
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 5928
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 6564
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 6566
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 6568
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 6617
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 6619
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 6621
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 6670
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 6672
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 6674
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 6723
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 6725
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 6727
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 6776
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 6778
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 6780
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 6829
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 6831
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 6833
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 6882
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 6884
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 6886
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 6935
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 6937
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 6939
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 7934
+      }
+    },
+    {
+      "rule": "typescript/no-non-null-assertion",
+      "bindings": {
+        "N": 8550
+      }
+    },
+    {
+      "rule": "typescript/no-ts-ignore",
+      "bindings": {
+        "C": "src/encryptRClone.ts~c0",
+        "Text": "@ts-ignore"
+      }
+    },
+    {
+      "rule": "typescript/no-ts-ignore",
+      "bindings": {
+        "C": "src/fsS3.ts~c0",
+        "Text": "@ts-ignore"
+      }
+    },
+    {
+      "rule": "typescript/no-ts-ignore",
+      "bindings": {
+        "C": "src/fsWebdav.ts~c34",
+        "Text": "@ts-ignore"
+      }
+    },
+    {
+      "rule": "typescript/no-ts-ignore",
+      "bindings": {
+        "C": "src/fsWebdav.ts~c4",
+        "Text": "@ts-ignore"
+      }
+    }
+  ]
+}

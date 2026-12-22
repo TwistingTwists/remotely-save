@@ -1,0 +1,8 @@
+% No commented-out code left in source files.
+%
+% pstack no-comments (Comment Sicko) & principle-subtract-before-you-add: git
+% history preserves deleted code. Delete commented-out statements rather than
+% leaving corpses for readers and agents to copy.
+% semguard-ignore: reason
+ts:comment(_, line, Text, File, Line),
+matchesRegex(Text, "^(const|let|var)\s+[A-Za-z_$][A-Za-z0-9_$]*\s*[:=]|^(import|export)\s+.*[;'\"]$|^(return|await)\s+.*;$|^(if|for|while)\s*\([^)]*\)\s*\{?$|^console\.(log|debug|info|warn|error|trace)\s*\(|^[a-zA-Z_$][a-zA-Z0-9_$.]*\([^)]*\);$")

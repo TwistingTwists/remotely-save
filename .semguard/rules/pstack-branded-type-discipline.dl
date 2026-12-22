@@ -1,0 +1,24 @@
+% Branded types use `readonly __brand: "X"` and must come from a verifying guard, never `as`.
+%
+% pstack typescript-best-practices & principle-type-system-discipline: match the
+% `readonly __brand: "X"` shape rather than inventing `_brand` variants, and never
+% manufacture a branded primitive via `x as BrandedType` outside a verifying guard.
+% semguard-ignore: reason
+brand_member(T) :- ts:type_member(T, "__brand", _, _).
+brand_member(T) :- ts:type(T, intersection, _, _, _), ts:type_part(T, _, P), brand_member(P).
+
+branded_alias(A) :- ts:alias(A, Body), brand_member(Body).
+
+non_canonical_brand(Name, File, Line) :-
+  ts:type_member(T, Name, _, _),
+  matchesRegex(Name, "^(_|___+)brand$"),
+  ts:type(T, _, _, File, Line).
+
+cast_to_brand(E, File, Line) :-
+  ts:expr(E, _, as, _, File, Line),
+  ts:expr_type(E, T),
+  ts:type_names(T, A),
+  branded_alias(A).
+
+non_canonical_brand(Name, File, Line);
+cast_to_brand(E, File, Line)

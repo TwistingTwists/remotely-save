@@ -1,22 +1,106 @@
-# semguard: onion architecture and boundary rules for remotely-save (Turso).
+# semguard: onion architecture, Turso boundaries, and pstack TypeScript discipline
+# for remotely-save (Turso).
+#
+# Existing untouched upstream debt is grandfathered in `.semguard/baseline.json`
+# via `semguard baseline` (pstack `/correct`: ratchet existing debt so only new
+# violations fail). All custom architectural rules and clean pstack rules enforce
+# strictly with zero baseline noise.
 
 [project]
 id = "remotely-save-turso"
 
 [files]
-exclude = ["main.js", "dist/**", "node_modules/**"]
+exclude = ["main.js", "dist/**", "node_modules/**", "**/*.d.ts"]
 
 [rules]
-# Built-in packs are run on demand; project-level `semguard check` enforces our
-# onion architecture and Turso storage boundaries with zero false-positive noise
-# from untouched upstream provider files.
-packs = []
+packs = ["typescript"]
 dir = ".semguard/rules"
-warn = []
+
+# High-signal errors: architecture, boundaries, type-system discipline, and bugs.
 deny = [
+  # Project architecture & Turso boundaries
   "onion-layer-order",
   "no-localforage",
   "turso-driver-boundary",
   "sync-abort-modal-isolation",
+  "pstack-pure-core-boundary",
+  "pstack-no-file-cycles",
+
+  # pstack TypeScript & boundary discipline
+  "pstack-no-chained-as-cast",
+  "pstack-no-unjustified-as-cast",
+  "pstack-no-json-parse-cast",
+  "pstack-no-unsafe-record",
+  "pstack-type-guard-discipline",
+  "pstack-branded-type-discipline",
+  "pstack-exhaustive-kind-switch",
+  "pstack-no-module-mocking",
+  "pstack-suppression-says-why",
+  "pstack-no-console-log",
+
+  # Built-in `typescript` pack rules aligned with pstack (elevated to deny)
+  "typescript/no-explicit-any",
+  "typescript/no-non-null-assertion",
+  "typescript/no-ts-ignore",
+  "typescript/no-ts-nocheck",
+  "typescript/no-empty-catch",
+  "typescript/no-async-foreach",
+  "typescript/no-async-promise-executor",
+  "typescript/no-throw-literal",
+  "typescript/no-focused-tests",
+  "typescript/no-eval",
+  "typescript/no-debugger",
 ]
-off = []
+
+# Warnings: design smells, Comment Sicko hygiene, and async/test footguns.
+warn = [
+  "pstack-no-boolean-option-bag",
+  "pstack-no-boolean-param-trap",
+  "pstack-no-workaround-comments",
+  "pstack-no-commented-out-code",
+  "typescript/catch-log-and-continue",
+  "typescript/no-floating-promise-then",
+  "typescript/no-skipped-tests",
+  "typescript/no-sleep-in-tests",
+  "typescript/no-barrel-reexports",
+  "typescript/no-inner-html",
+  "typescript/no-json-roundtrip-clone",
+  "typescript/no-math-random-ids",
+  "typescript/comment-banner",
+  "typescript/comment-change-narration",
+  "typescript/comment-legacy",
+  "typescript/comment-restates-code",
+  "typescript/comment-emoji",
+  "typescript/comment-empty-label",
+  "typescript/comment-vague-todo",
+  "typescript/comment-tracker-reference",
+  "typescript/comment-ai-vocabulary",
+  "typescript/comment-em-dash",
+]
+
+# Disabled built-in pack rules: either replaced by a sharper `pstack-*` rule
+# above, or incompatible with Obsidian Electron / upstream cloud SDK adapters.
+off = [
+  # Replaced by `pstack-no-chained-as-cast` + `pstack-no-unjustified-as-cast` + `pstack-no-json-parse-cast`
+  "typescript/no-as-cast",
+  # Replaced by `pstack-type-guard-discipline` (supports `assert*` for `asserts x is T` + catches lying guards)
+  "typescript/type-guards-say-is",
+  # Replaced by `pstack-suppression-says-why` (also checks `biome-ignore` & rejects `<explanation>`)
+  "typescript/lint-disable-says-why",
+  "typescript/ts-expect-error-says-why",
+  # Replaced by `pstack-no-commented-out-code` (avoids false positives on English `// if ...,` comments)
+  "typescript/comment-commented-out-code",
+  # Replaced by `pstack-no-console-log` (keeps Obsidian DevTools info/warn/error/debug)
+  "typescript/no-console",
+  # Obsidian Electron adapters legitimately access `window` in Layers 2/4; Layers 0/1 are blocked by `pstack-pure-core-boundary`
+  "typescript/no-window-globals",
+  # Cloud storage & Obsidian URI helpers legitimately embed protocol/endpoint URLs
+  "typescript/no-hardcoded-urls",
+  # Noisy on untouched upstream cloud provider SDK adapters; outside pstack core rules
+  "typescript/fetch-without-timeout",
+  "typescript/no-await-in-loop",
+  "typescript/nested-closures",
+  "typescript/no-deep-package-imports",
+  "typescript/no-process-exit-in-library",
+  "typescript/sort-has-comparator",
+]

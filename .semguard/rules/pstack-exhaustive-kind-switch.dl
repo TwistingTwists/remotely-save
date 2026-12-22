@@ -1,0 +1,24 @@
+% Switches on `.kind` or `.tag` discriminants must include a `: never` exhaustiveness check.
+%
+% pstack typescript-best-practices & principle-type-system-discipline: inline
+% `const _exhaustive: never = x;` in the default arm of discriminated union
+% switches so the compiler rejects unhandled variants when a union grows.
+% semguard-ignore: reason
+discriminant_prop("kind").
+discriminant_prop("tag").
+
+kind_switch(SwNode, File, StartLine, EndLine) :-
+  ts:switch(E),
+  ts:expr(E, _, member, Prop, File, _),
+  discriminant_prop(Prop),
+  ts:expr_node(E, ENode),
+  ts:parent(ENode, SwNode),
+  ts:node(SwNode, "SwitchStatement", StartLine, EndLine, _).
+
+has_never_check(SwNode) :-
+  kind_switch(SwNode, File, StartLine, EndLine),
+  ts:type(_, never, _, File, TLine),
+  TLine >= StartLine,
+  TLine <= EndLine.
+
+kind_switch(SwNode, File, Line, _), !has_never_check(SwNode)

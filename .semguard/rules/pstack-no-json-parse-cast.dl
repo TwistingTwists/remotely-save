@@ -1,0 +1,15 @@
+% Never cast `JSON.parse(...)` directly to a concrete type; parse as `unknown` and validate.
+%
+% pstack principle-boundary-discipline & typescript-best-practices: external data
+% (JSON, IPC, config, storage) is `unknown` until validated at the boundary into
+% a domain type. `JSON.parse(raw) as unknown` is allowed; `JSON.parse(raw) as Foo`
+% is not.
+% semguard-ignore: reason
+ts:expr(A, _, as, _, File, Line),
+ts:expr_type(A, T),
+!ts:type(T, unknown, _, _, _),
+ts:operand(A, 0, Call),
+ts:expr(Call, _, call, "parse", _, _),
+ts:operand(Call, 0, Mem),
+ts:operand(Mem, 0, Obj),
+ts:expr(Obj, _, name, "JSON", _, _)

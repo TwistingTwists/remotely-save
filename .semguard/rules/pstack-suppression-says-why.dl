@@ -1,0 +1,41 @@
+% Lint and type-checker suppressions (`biome-ignore`, `eslint-disable`, `@ts-expect-error`) must state why.
+%
+% pstack no-comments (Comment Sicko) & principle-encode-lessons-in-structure:
+% silent suppressions and unedited `<explanation>` placeholders hide real bugs.
+% Fix the underlying code, or document the concrete constraint after `:` or `--`.
+% semguard-ignore: reason
+reason_above(C) :-
+  ts:comment_run(Prev, C),
+  ts:comment(Prev, _, PrevText, _, _),
+  notMatchesRegex(PrevText, "^((eslint|oxlint)-disable|@ts-|biome-ignore)").
+
+biome_missing_reason(Text, File, Line) :-
+  ts:comment(_, _, Text, File, Line),
+  startsWith(Text, "biome-ignore"),
+  notContains(Text, ":").
+
+biome_empty_reason(Text, File, Line) :-
+  ts:comment(_, _, Text, File, Line),
+  matchesRegex(Text, "^biome-ignore\b[^:]*:\s*$").
+
+biome_placeholder_reason(Text, File, Line) :-
+  ts:comment(_, _, Text, File, Line),
+  startsWith(Text, "biome-ignore"),
+  contains(Text, "<explanation>").
+
+eslint_missing_reason(Text, File, Line) :-
+  ts:comment(C, _, Text, File, Line),
+  matchesRegex(Text, "^(eslint|oxlint)-disable(-next-line|-line)?\b"),
+  notContains(Text, "--"),
+  !reason_above(C).
+
+ts_expect_error_missing_reason(Text, File, Line) :-
+  ts:comment(_, _, Text, File, Line),
+  matchesRegex(Text, "^@ts-expect-error\s*$"),
+  notMatchesRegex(File, "[.]test-d[.]tsx?$").
+
+biome_missing_reason(Text, File, Line);
+biome_empty_reason(Text, File, Line);
+biome_placeholder_reason(Text, File, Line);
+eslint_missing_reason(Text, File, Line);
+ts_expect_error_missing_reason(Text, File, Line)

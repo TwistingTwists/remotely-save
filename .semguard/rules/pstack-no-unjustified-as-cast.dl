@@ -1,0 +1,25 @@
+% No unjustified `as` casts: narrow, use `satisfies`, or document a `// SAFETY:` invariant.
+%
+% pstack typescript-best-practices & principle-type-system-discipline: narrowing
+% hierarchy is discriminant switch > `in` > `typeof`/`instanceof` > verifying
+% type guard > `as`. `as const` and `as unknown` (widening `any` before narrowing)
+% are allowed; any other `as` must carry a `// SAFETY: <reason>` comment directly
+% above it (within 3 lines).
+% semguard-ignore: reason
+safety_comment(File, CLine) :-
+  ts:comment(_, _, Text, File, CLine),
+  matchesRegex(Text, "(?:^|[^A-Za-z0-9_])SAFETY\s*:\s*\S").
+
+cast_expr(E, File, Line) :-
+  ts:expr(E, _, as, _, File, Line),
+  ts:expr_type(E, T),
+  !ts:type(T, const, _, _, _),
+  !ts:type(T, unknown, _, _, _).
+
+justified(E) :-
+  cast_expr(E, File, Line),
+  safety_comment(File, CLine),
+  CLine <= Line,
+  (Line - CLine) <= 3.
+
+cast_expr(E, File, Line), !justified(E)

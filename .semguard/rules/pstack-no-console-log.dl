@@ -1,0 +1,17 @@
+% No `console.log`, `console.trace`, or `console.dir` in shipped plugin source.
+%
+% pstack typescript-best-practices ("Structured telemetry"): remove debug
+% `console.log` calls before shipping. Use intentional Obsidian telemetry levels
+% (`console.info`, `console.warn`, `console.error`, `console.debug`) where needed.
+% Tests, `build.ts`, and `scripts/` are excluded.
+% semguard-ignore: reason
+debug_method(log).
+debug_method(trace).
+debug_method(dir).
+
+ts:expr(Call, _, call, Method, File, Line),
+debug_method(Method),
+ts:operand(Call, 0, Member),
+ts:operand(Member, 0, Console),
+ts:expr(Console, _, name, console, _, _),
+notMatchesRegex(File, "(^|/)(__tests__|__mocks__|tests?|spec|e2e|scripts)/|[.](test|spec|e2e)[.][cm]?[jt]sx?$|^build[.]ts$")

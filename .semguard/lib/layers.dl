@@ -1,0 +1,26 @@
+% Shared onion architecture layer definitions for remotely-save (Turso).
+%
+% Layer 0: pure domain types and assertions
+% Layer 1: pure domain logic and helpers (no framework, no ambient I/O)
+% Layer 2: storage, encryption, and transport adapters
+% Layer 3: sync orchestration engine
+% Layer 4: Obsidian plugin shell, modals, and settings UI
+layer("src/baseTypes.ts", 0).
+layer("src/sqlClient.ts", 0).
+layer("src/fsS3Helpers.ts", 1).
+layer("src/settingsImportHelpers.ts", 1).
+layer("src/syncAbortAnalyzer.ts", 1).
+layer("src/syncProgress.ts", 1).
+layer("src/tursoBootstrap.ts", 2).
+layer("src/tursoDriver.ts", 2).
+layer("src/localdb.ts", 2).
+layer("pro/src/localdb.ts", 2).
+layer("src/fsS3.ts", 2).
+layer("src/fsEncrypt.ts", 2).
+layer("pro/src/sync.ts", 3).
+layer("src/syncAbortModal.ts", 4).
+layer("src/importExport.ts", 4).
+layer("src/main.ts", 4).
+layer("src/settings.ts", 4).
+
+pure_layer(File) :- layer(File, L), L <= 1.

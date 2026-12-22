@@ -82,17 +82,7 @@ describe("Sync: checkIsSkipItemOrNotByName", () => {
     // if we deny a folder, we have to deny all the sub files
     // TODO: it's soooo hard to do the path resolution in this func with regex,
     //       so we defer the detection to later steps now.
-    //       the test here doesn't work.
-    // isSkip = checkIsSkipItemOrNotByName(
-    //   'xxx/yyy.md',
-    //   false,
-    //   false,
-    //   false,
-    //   '.obsidian',
-    //   /*    ignorePaths */ ['xxx/$'],
-    //   /* onlyAllowPaths */ []
-    // ).finalIsIgnored;
-    // assert.ok(isSkip);
+    // Deferred to later steps because regex path resolution does not cover folder-end patterns here.
   });
 
   it("should be ok for allow list", async () => {
@@ -129,20 +119,7 @@ describe("Sync: checkIsSkipItemOrNotByName", () => {
     ).finalIsIgnored;
     assert.ok(isSkip);
 
-    // should NOT skip because we allow the sub file AND not deny the folder
-    // TODO: it's soooo hard to do the path resolution in this func with regex,
-    //       so we defer the detection to later steps now.
-    //       the test here doesn't work.
-    // isSkip = checkIsSkipItemOrNotByName(
-    //   'xxx/',
-    //   false,
-    //   false,
-    //   false,
-    //   '.obsidian',
-    //   /*    ignorePaths */ [],
-    //   /* onlyAllowPaths */ ['xxx/yyy.md']
-    // ).finalIsIgnored;
-    // assert.ok(!isSkip);
+    // Deferred to later steps because regex path resolution does not cover subfile allow-list parent folders here.
   });
 
   it("should detect the name by two lists together", async () => {

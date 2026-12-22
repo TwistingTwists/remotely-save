@@ -1,0 +1,16 @@
+% Avoid adjacent positional `boolean` parameters; pass a named options object instead.
+%
+% pstack typescript-best-practices ("Object args"): two consecutive `boolean`
+% parameters are trivially swapped at call sites and still type-check. Group
+% boolean flags into a named options object so call sites are self-documenting.
+% semguard-ignore: reason
+bool_param(F, I, File, Line) :-
+  ts:function(F, _, Kind, _, _),
+  Kind != signature,
+  ts:param(F, I, B),
+  ts:binding_type(B, T),
+  ts:type(T, boolean, _, File, Line).
+
+bool_param(F, I, File, Line),
+bool_param(F, J, File, _),
+(I + 1) = J

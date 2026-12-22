@@ -1,23 +1,8 @@
 % Onion architecture layer order: lower layers never import higher layers, and
 % Layers 0 and 1 never import `obsidian`.
-layer("src/baseTypes.ts", 0).
-layer("src/sqlClient.ts", 0).
-layer("src/fsS3Helpers.ts", 1).
-layer("src/settingsImportHelpers.ts", 1).
-layer("src/syncAbortAnalyzer.ts", 1).
-layer("src/syncProgress.ts", 1).
-layer("src/tursoBootstrap.ts", 2).
-layer("src/tursoDriver.ts", 2).
-layer("src/localdb.ts", 2).
-layer("pro/src/localdb.ts", 2).
-layer("src/fsS3.ts", 2).
-layer("src/fsEncrypt.ts", 2).
-layer("pro/src/sync.ts", 3).
-layer("src/syncAbortModal.ts", 4).
-layer("src/importExport.ts", 4).
-layer("src/main.ts", 4).
-layer("src/settings.ts", 4).
-
+%
+% Layer definitions live in `.semguard/lib/layers.dl` (single source of truth).
+% semguard-ignore: reason
 upward_import(File, Target, Line) :-
   layer(File, FromL),
   layer(Target, ToL),
@@ -25,8 +10,7 @@ upward_import(File, Target, Line) :-
   ts:import(File, _, Target, _, Line).
 
 pure_imports_obsidian(File, "obsidian", Line) :-
-  layer(File, L),
-  L <= 1,
+  pure_layer(File),
   ts:import(File, _, "obsidian", _, Line).
 
 violation(File, Target, Line) :- upward_import(File, Target, Line).

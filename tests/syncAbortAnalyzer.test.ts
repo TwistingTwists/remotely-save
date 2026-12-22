@@ -12,18 +12,19 @@ import {
 const makeCorruptedPrevEntity = (
   key: string,
   overrides: Partial<Omit<EncryptedEntity, "sizeEnc">> = {}
-): EncryptedEntity =>
-  JSON.parse(
-    JSON.stringify({
-      key,
-      keyEnc: key,
-      keyRaw: key,
-      mtimeCli: 1_700_000_000_000,
-      mtimeSvr: 1_700_000_010_000,
-      sizeRaw: 0,
-      ...overrides,
-    })
-  );
+): EncryptedEntity => {
+  const rawCorrupted: unknown = {
+    key,
+    keyEnc: key,
+    keyRaw: key,
+    mtimeCli: 1_700_000_000_000,
+    mtimeSvr: 1_700_000_010_000,
+    sizeRaw: 0,
+    ...overrides,
+  };
+  // SAFETY: negative boundary test intentionally omits sizeEnc to verify corruption detection.
+  return rawCorrupted as EncryptedEntity;
+};
 
 const makeEntity = (
   key: string,

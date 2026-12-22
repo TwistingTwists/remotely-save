@@ -1,0 +1,26 @@
+% No module mocking (`mock.module`, `vi.mock`, `jest.mock`); inject real interfaces or faithful stubs.
+%
+% pstack typescript-best-practices ("Real tests") & principle-test-behavior-not-implementation:
+% module mocking couples tests to internal import paths instead of observable
+% behavior. Pass real implementations or in-memory interface stubs instead.
+% semguard-ignore: reason
+mock_method("mock").
+mock_method("doMock").
+mock_method("unstable_mockModule").
+
+mocker("vi").
+mocker("jest").
+mocker("vitest#vi").
+mocker("@jest/globals#jest").
+
+ts:expr(C, _, call, M, File, Line),
+mock_method(M),
+ts:operand(C, 0, Mem),
+ts:operand(Mem, 0, R),
+ts:names(R, Who),
+mocker(Who);
+
+ts:expr(C, _, call, "module", File, Line),
+ts:operand(C, 0, Mem),
+ts:operand(Mem, 0, R),
+ts:expr(R, _, name, "mock", _, _)

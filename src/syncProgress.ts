@@ -93,23 +93,23 @@ export const summarizeSyncPlan = (plan: SyncPlanType): SyncRunSummary => {
   };
 };
 
-const DECISION_SHORT_LABELS: Partial<
-  Record<DecisionTypeForMixedEntity, string>
-> = {
-  local_is_created_then_push: "create remote",
-  local_is_modified_then_push: "upload",
-  remote_is_created_then_pull: "download new",
-  remote_is_modified_then_pull: "download",
-  local_is_deleted_thus_also_delete_remote: "delete remote",
-  remote_is_deleted_thus_also_delete_local: "delete local",
-  conflict_created_then_keep_local: "conflict -> upload",
-  conflict_modified_then_keep_local: "conflict -> upload",
-  conflict_created_then_keep_remote: "conflict -> download",
-  conflict_modified_then_keep_remote: "conflict -> download",
-  conflict_created_then_smart_conflict: "smart merge",
-  conflict_modified_then_smart_conflict: "smart merge",
-  equal: "mark synced",
-};
+const DECISION_SHORT_LABELS: ReadonlyMap<string, string> = new Map(
+  Object.entries({
+    local_is_created_then_push: "create remote",
+    local_is_modified_then_push: "upload",
+    remote_is_created_then_pull: "download new",
+    remote_is_modified_then_pull: "download",
+    local_is_deleted_thus_also_delete_remote: "delete remote",
+    remote_is_deleted_thus_also_delete_local: "delete local",
+    conflict_created_then_keep_local: "conflict -> upload",
+    conflict_modified_then_keep_local: "conflict -> upload",
+    conflict_created_then_keep_remote: "conflict -> download",
+    conflict_modified_then_keep_remote: "conflict -> download",
+    conflict_created_then_smart_conflict: "smart merge",
+    conflict_modified_then_smart_conflict: "smart merge",
+    equal: "mark synced",
+  } satisfies Partial<Record<DecisionTypeForMixedEntity, string>>)
+);
 
 const formatDuration = (elapsedMs: number): string => {
   const safe = Math.max(0, elapsedMs);
@@ -162,8 +162,7 @@ export const formatFileProgressMessage = (
   pathName: string,
   decision: string
 ): string => {
-  const label =
-    DECISION_SHORT_LABELS[decision as DecisionTypeForMixedEntity] ?? decision;
+  const label = DECISION_SHORT_LABELS.get(decision) ?? decision;
   const shownDone = Math.min(doneCount + 1, Math.max(totalCount, 1));
   const pct =
     totalCount > 0 ? Math.min(100, Math.round((shownDone * 100) / totalCount)) : 100;

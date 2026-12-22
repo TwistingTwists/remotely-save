@@ -1,0 +1,16 @@
+% No `Record<string, unknown|any>` or open index signatures outside boundary type guards.
+%
+% pstack principle-boundary-discipline & typescript-best-practices:
+% `Record<string, unknown>` stops at the boundary parse. Narrow into a named
+% domain type once at the edge and trust types inside. Type-predicate targets
+% (`val is Record<string, unknown>`) are allowed for boundary guards.
+% semguard-ignore: reason
+top(V) :- ts:type(V, unknown, _, _, _).
+top(V) :- ts:type(V, any, _, _, _).
+
+in_predicate(T) :- ts:type(P, predicate, _, _, _), ts:type_part(P, _, T).
+in_predicate(U) :- in_predicate(T), ts:type_part(T, _, U).
+
+ts:type(T, reference, "Record", File, Line), ts:type_part(T, 1, V), top(V), !in_predicate(T);
+ts:type(T, type_literal, _, File, Line), ts:type_index(T, _, V), top(V), !in_predicate(T);
+ts:binding(I, _, interface, _, File, Line), ts:type_index(I, _, V), top(V)

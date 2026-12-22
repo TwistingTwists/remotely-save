@@ -1,0 +1,27 @@
+% Pure core layers (Layers 0 and 1) stay free of ambient I/O globals and module-level mutable `let` state.
+%
+% pstack principle-boundary-discipline & principle-minimize-reader-load: business
+% logic lives in pure functions with no framework or I/O dependencies, and state
+% scope stays local rather than module-global. Layer membership comes from
+% `.semguard/lib/layers.dl`.
+% semguard-ignore: reason
+forbidden_global("window").
+forbidden_global("document").
+forbidden_global("localStorage").
+forbidden_global("sessionStorage").
+forbidden_global("fetch").
+forbidden_global("process").
+forbidden_global("console").
+
+ambient_io(Name, File, Line) :-
+  pure_layer(File),
+  ts:expr(E, _, name, Name, File, Line),
+  forbidden_global(Name),
+  ts:names(E, Name).
+
+module_mutable_state(Name, File, Line) :-
+  pure_layer(File),
+  ts:binding(_, File, let, Name, File, Line).
+
+ambient_io(Name, File, Line);
+module_mutable_state(Name, File, Line)

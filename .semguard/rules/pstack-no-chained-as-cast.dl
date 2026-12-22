@@ -1,0 +1,17 @@
+% No chained type assertions (`x as unknown as T` or `x as any as T`).
+%
+% pstack typescript-best-practices & principle-type-system-discipline: every `as`
+% is a potential runtime crash, and double-casting throws away what the compiler
+% knew. Narrow through a type guard or parse at the boundary instead. `as const`
+% chains are ignored.
+% semguard-ignore: reason
+assertion(E) :- ts:expr(E, _, as, _, _, _).
+asserted(E) :- assertion(E), ts:operand(P, 0, E), assertion(P).
+
+chain(E, E) :- assertion(E), !asserted(E).
+chain(Top, F) :- chain(Top, E), ts:operand(E, 0, F), assertion(F).
+chained(Top) :- chain(Top, E), ts:operand(E, 0, F), assertion(F).
+
+loose(Top) :- chain(Top, E), ts:expr_type(E, T), !ts:type(T, const, _, _, _).
+
+chained(E), loose(E), ts:expr(E, _, _, _, File, Line)
