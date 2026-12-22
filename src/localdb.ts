@@ -1,467 +1,481 @@
-import localforage from "localforage";
-import { extendPrototype as ep1 } from "localforage-getitems";
-import { extendPrototype as ep2 } from "localforage-removeitems";
-ep1(localforage);
-ep2(localforage);
-export type LocalForage = typeof localforage;
 import { nanoid } from "nanoid";
 
-import type { SyncPlanType } from "../pro/src/sync";
-import type { Entity, SUPPORTED_SERVICES_TYPE } from "./baseTypes";
-import { unixTimeToStr } from "./misc";
+import {
+  type EncryptedEntity,
+  type Entity,
+  type SUPPORTED_SERVICES_TYPE,
+  type SyncPlanType,
+  assertValidEntitySize,
+  isValidByteSize,
+} from "./baseTypes";
+import { type SqlRow, TursoClient, joinRuntimePath } from "./tursoDriver";
 
-const DB_VERSION_NUMBER_IN_HISTORY = [20211114, 20220108, 20220326, 20240220];
-export const DEFAULT_DB_VERSION_NUMBER: number = 20240220;
-export const DEFAULT_DB_NAME = "remotelysavedb";
-export const DEFAULT_TBL_VERSION = "schemaversion";
-export const DEFAULT_SYNC_PLANS_HISTORY = "syncplanshistory";
-export const DEFAULT_TBL_VAULT_RANDOM_ID_MAPPING = "vaultrandomidmapping";
-export const DEFAULT_TBL_LOGGER_OUTPUT = "loggeroutput";
-export const DEFAULT_TBL_SIMPLE_KV_FOR_MISC = "simplekvformisc";
-export const DEFAULT_TBL_PREV_SYNC_RECORDS = "prevsyncrecords";
-export const DEFAULT_TBL_PROFILER_RESULTS = "profilerresults";
-export const DEFAULT_TBL_FILE_CONTENT_HISTORY = "filecontenthistory";
+export const SCHEMA_VERSION = "1";
+export const DEFAULT_DB_FILENAME = "remotely-save.db";
 
-/**
- * @deprecated
- */
-export const DEFAULT_TBL_FILE_HISTORY = "filefolderoperationhistory";
-/**
- * @deprecated
- */
-export const DEFAULT_TBL_SYNC_MAPPING = "syncmetadatahistory";
+const SYNC_PLAN_RETENTION_MS = 1000 * 60 * 60 * 24 * 7; // 7 days
+const SYNC_PLAN_MAX_RECORDS = 20;
+const PROFILER_MAX_RECORDS_PER_VAULT = 5;
 
-/**
- * @deprecated
- * But we cannot remove it. Because we want to migrate the old data.
- */
-interface SyncMetaMappingRecord {
-  localKey: string;
-  remoteKey: string;
-  localSize: number;
-  remoteSize: number;
-  localMtime: number;
-  remoteMtime: number;
-  remoteExtraKey: string;
-  remoteType: SUPPORTED_SERVICES_TYPE;
-  keyType: "folder" | "file";
-  vaultRandomID: string;
+export interface PrepareDBsOptions {
+  dbPath?: string;
+  pluginDir?: string;
 }
 
-interface SyncPlanRecord {
-  ts: number;
-  remoteType: string;
-  syncPlan: string;
-  vaultRandomID: string;
-}
-
+/**
+ * Opaque database handle for callers outside the Turso storage layer.
+ * Keeps the underlying TursoClient private so higher layers cannot run raw SQL
+ * or bypass connection lifecycle management.
+ */
 export interface InternalDBs {
-  versionTbl: LocalForage;
-  syncPlansTbl: LocalForage;
-  vaultRandomIDMappingTbl: LocalForage;
-  loggerOutputTbl: LocalForage;
-  simpleKVForMiscTbl: LocalForage;
-  prevSyncRecordsTbl: LocalForage;
-  profilerResultsTbl: LocalForage;
-  fileContentHistoryTbl: LocalForage;
-
-  /**
-   * @deprecated
-   * But we cannot remove it. Because we want to migrate the old data.
-   */
-  fileHistoryTbl: LocalForage;
-
-  /**
-   * @deprecated
-   * But we cannot remove it. Because we want to migrate the old data.
-   */
-  syncMappingTbl: LocalForage;
+  readonly dbPath: string;
 }
 
-/**
- * TODO
- * @param syncMappings
- * @returns
- */
-const fromSyncMappingsToPrevSyncRecords = (
-  oldSyncMappings: SyncMetaMappingRecord[]
-): Entity[] => {
-  const res: Entity[] = [];
-  for (const oldMapping of oldSyncMappings) {
-    const newEntity: Entity = {
-      key: oldMapping.localKey,
-      keyEnc: oldMapping.remoteKey,
-      keyRaw:
-        oldMapping.remoteKey !== undefined && oldMapping.remoteKey !== ""
-          ? oldMapping.remoteKey
-          : oldMapping.localKey,
-      mtimeCli: oldMapping.localMtime,
-      mtimeSvr: oldMapping.remoteMtime,
-      size: oldMapping.localSize,
-      sizeEnc: oldMapping.remoteSize,
-      sizeRaw:
-        oldMapping.remoteKey !== undefined && oldMapping.remoteKey !== ""
-          ? oldMapping.remoteSize
-          : oldMapping.localSize,
-      etag: oldMapping.remoteExtraKey,
-    };
+export interface VaultProfileBlobStore {
+  put(
+    vaultRandomID: string,
+    profileID: string,
+    key: string,
+    bytes: Uint8Array
+  ): Promise<void>;
+  get(
+    vaultRandomID: string,
+    profileID: string,
+    key: string
+  ): Promise<Uint8Array | ArrayBuffer | null>;
+  delete(vaultRandomID: string, profileID: string, key: string): Promise<void>;
+  clearVault(vaultRandomID: string): Promise<void>;
+}
 
-    res.push(newEntity);
+interface MetaKvRow extends SqlRow {
+  v: string;
+}
+
+interface PrevSyncRecordRow extends SqlRow {
+  key: string;
+  key_raw: string;
+  key_enc: string;
+  size: number | null;
+  size_raw: number;
+  size_enc: number;
+  mtime_cli: number | null;
+  mtime_svr: number | null;
+  ctime_cli: number | null;
+  prev_sync_time: number | null;
+  hash: string | null;
+  etag: string | null;
+  synthesized_folder: number;
+  synthesized_file: number;
+}
+
+interface SyncPlanRow extends SqlRow {
+  sync_plan: string;
+}
+
+interface ProfilerResultRow extends SqlRow {
+  content: string;
+}
+
+interface FileContentRow extends SqlRow {
+  content: Uint8Array | ArrayBuffer | null;
+}
+
+const activeDBs = new Set<InternalDBs>();
+const dbClients = new WeakMap<InternalDBs, TursoClient>();
+
+function requireClient(db: InternalDBs): TursoClient {
+  const client = dbClients.get(db);
+  if (client === undefined) {
+    throw new Error(`Invalid or closed InternalDBs handle for "${db.dbPath}"`);
   }
-  return res;
-};
+  return client;
+}
 
-/**
- *
- * @param db
- * @param vaultRandomID
- * Migrate the sync mapping record to sync Entity.
- */
-const migrateDBsFrom20220326To20240220 = async (
-  db: InternalDBs,
-  vaultRandomID: string,
-  profileID: string
-) => {
-  const oldVer = 20220326;
-  const newVer = 20240220;
-  console.debug(`start upgrading internal db from ${oldVer} to ${newVer}`);
+const SCHEMA_SQL = `
+CREATE TABLE IF NOT EXISTS meta_kv (
+  k TEXT PRIMARY KEY,
+  v TEXT NOT NULL
+);
 
-  // from sync mapping to prev sync
-  const syncMappings = await getAllSyncMetaMappingByVault(db, vaultRandomID);
-  const prevSyncRecords = fromSyncMappingsToPrevSyncRecords(syncMappings);
-  for (const prevSyncRecord of prevSyncRecords) {
-    await upsertPrevSyncRecordByVaultAndProfile(
-      db,
-      vaultRandomID,
-      profileID,
-      prevSyncRecord
-    );
+CREATE TABLE IF NOT EXISTS prev_sync_records (
+  vault_id TEXT NOT NULL,
+  profile_id TEXT NOT NULL,
+  key TEXT NOT NULL CHECK(length(key) > 0),
+  key_raw TEXT NOT NULL CHECK(length(key_raw) > 0),
+  key_enc TEXT NOT NULL CHECK(length(key_enc) > 0),
+  size INTEGER CHECK(size IS NULL OR size >= 0),
+  size_raw INTEGER NOT NULL CHECK(size_raw >= 0),
+  size_enc INTEGER NOT NULL CHECK(size_enc >= 0),
+  mtime_cli INTEGER,
+  mtime_svr INTEGER,
+  ctime_cli INTEGER,
+  prev_sync_time INTEGER,
+  hash TEXT,
+  etag TEXT,
+  synthesized_folder INTEGER NOT NULL DEFAULT 0,
+  synthesized_file INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (vault_id, profile_id, key)
+);
+
+CREATE TABLE IF NOT EXISTS sync_plans_history (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  vault_id TEXT NOT NULL,
+  ts INTEGER NOT NULL,
+  remote_type TEXT NOT NULL,
+  sync_plan TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_sync_plans_history_vault_ts
+  ON sync_plans_history (vault_id, ts);
+
+CREATE TABLE IF NOT EXISTS profiler_results (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  vault_id TEXT NOT NULL,
+  ts INTEGER NOT NULL,
+  remote_type TEXT NOT NULL,
+  content TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_profiler_results_vault_ts
+  ON profiler_results (vault_id, ts);
+
+CREATE TABLE IF NOT EXISTS file_content_history (
+  vault_id TEXT NOT NULL,
+  profile_id TEXT NOT NULL,
+  key TEXT NOT NULL,
+  content BLOB NOT NULL,
+  PRIMARY KEY (vault_id, profile_id, key)
+);
+`;
+
+function resolveDbPath(
+  vaultBasePath: string,
+  options?: PrepareDBsOptions
+): string {
+  if (options?.dbPath) {
+    return options.dbPath;
   }
-
-  // // clear not used data
-  // // as of 20240220, we don't call them,
-  // // for the opportunity for users to downgrade
-  // await clearFileHistoryOfEverythingByVault(db, vaultRandomID);
-  // await clearAllSyncMetaMappingByVault(db, vaultRandomID);
-
-  await db.versionTbl.setItem(`${vaultRandomID}\tversion`, newVer);
-  console.debug(`finish upgrading internal db from ${oldVer} to ${newVer}`);
-};
-
-const migrateDBs = async (
-  db: InternalDBs,
-  oldVer: number,
-  newVer: number,
-  vaultRandomID: string,
-  profileID: string
-) => {
-  if (oldVer === newVer) {
-    return;
+  if (options?.pluginDir) {
+    return joinRuntimePath(options.pluginDir, DEFAULT_DB_FILENAME);
   }
+  return joinRuntimePath(
+    vaultBasePath,
+    ".obsidian",
+    "plugins",
+    "remotely-save-turso",
+    DEFAULT_DB_FILENAME
+  );
+}
 
-  // as of 20240220, we assume everyone is using 20220326 already
-  // drop any old code to reduce the verbose
-  if (oldVer < 20220326) {
-    throw Error(
-      "You are using a very old version of Remotely Save. No way to auto update internal DB. Please install and enable 0.3.40 firstly, then install a later version."
-    );
+function toOptionalFiniteInt(value: number | undefined): number | null {
+  if (value === undefined || !Number.isFinite(value)) {
+    return null;
   }
+  return Math.trunc(value);
+}
 
-  if (oldVer === 20220326 && newVer === 20240220) {
-    return await migrateDBsFrom20220326To20240220(db, vaultRandomID, profileID);
+function rowToEncryptedEntity(row: PrevSyncRecordRow): EncryptedEntity {
+  const entity: EncryptedEntity = {
+    key: row.key,
+    keyRaw: row.key_raw,
+    keyEnc: row.key_enc,
+    sizeRaw: row.size_raw,
+    sizeEnc: row.size_enc,
+  };
+  if (row.size !== null) {
+    entity.size = row.size;
   }
+  if (row.mtime_cli !== null) {
+    entity.mtimeCli = row.mtime_cli;
+  }
+  if (row.mtime_svr !== null) {
+    entity.mtimeSvr = row.mtime_svr;
+  }
+  if (row.ctime_cli !== null) {
+    entity.ctimeCli = row.ctime_cli;
+  }
+  if (row.prev_sync_time !== null) {
+    entity.prevSyncTime = row.prev_sync_time;
+  }
+  if (row.hash !== null) {
+    entity.hash = row.hash;
+  }
+  if (row.etag !== null) {
+    entity.etag = row.etag;
+  }
+  if (row.synthesized_folder === 1) {
+    entity.synthesizedFolder = true;
+  }
+  if (row.synthesized_file === 1) {
+    entity.synthesizedFile = true;
+  }
+  return entity;
+}
 
-  if (newVer < oldVer) {
-    throw Error(
-      "You've installed a new version, but then downgrade to an old version. Stop working!"
-    );
-  }
-  // not implemented
-  throw Error(`not supported internal db changes from ${oldVer} to ${newVer}`);
-};
+async function getMetaKv(
+  client: TursoClient,
+  key: string
+): Promise<string | null> {
+  const row = await client.get<MetaKvRow>(
+    "SELECT v FROM meta_kv WHERE k = ?",
+    [key]
+  );
+  return row ? row.v : null;
+}
+
+async function setMetaKv(
+  client: TursoClient,
+  key: string,
+  value: string
+): Promise<void> {
+  await client.run(
+    "INSERT INTO meta_kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v",
+    [key, value]
+  );
+}
 
 export const prepareDBs = async (
   vaultBasePath: string,
   vaultRandomIDFromOldConfigFile: string,
-  profileID: string
-) => {
-  const db = {
-    versionTbl: localforage.createInstance({
-      name: DEFAULT_DB_NAME,
-      storeName: DEFAULT_TBL_VERSION,
-    }),
-    syncPlansTbl: localforage.createInstance({
-      name: DEFAULT_DB_NAME,
-      storeName: DEFAULT_SYNC_PLANS_HISTORY,
-    }),
-    vaultRandomIDMappingTbl: localforage.createInstance({
-      name: DEFAULT_DB_NAME,
-      storeName: DEFAULT_TBL_VAULT_RANDOM_ID_MAPPING,
-    }),
-    loggerOutputTbl: localforage.createInstance({
-      name: DEFAULT_DB_NAME,
-      storeName: DEFAULT_TBL_LOGGER_OUTPUT,
-    }),
-    simpleKVForMiscTbl: localforage.createInstance({
-      name: DEFAULT_DB_NAME,
-      storeName: DEFAULT_TBL_SIMPLE_KV_FOR_MISC,
-    }),
-    prevSyncRecordsTbl: localforage.createInstance({
-      name: DEFAULT_DB_NAME,
-      storeName: DEFAULT_TBL_PREV_SYNC_RECORDS,
-    }),
-    profilerResultsTbl: localforage.createInstance({
-      name: DEFAULT_DB_NAME,
-      storeName: DEFAULT_TBL_PROFILER_RESULTS,
-    }),
+  _profileID: string,
+  options?: PrepareDBsOptions
+): Promise<{ db: InternalDBs; vaultRandomID: string }> => {
+  const dbPath = resolveDbPath(vaultBasePath, options);
+  const client = await TursoClient.open({
+    dbPath,
+    pluginDir: options?.pluginDir,
+  });
 
-    fileHistoryTbl: localforage.createInstance({
-      name: DEFAULT_DB_NAME,
-      storeName: DEFAULT_TBL_FILE_HISTORY,
-    }),
-    syncMappingTbl: localforage.createInstance({
-      name: DEFAULT_DB_NAME,
-      storeName: DEFAULT_TBL_SYNC_MAPPING,
-    }),
+  try {
+    await client.exec(SCHEMA_SQL);
+    await setMetaKv(client, "schema_version", SCHEMA_VERSION);
 
-    fileContentHistoryTbl: localforage.createInstance({
-      name: DEFAULT_DB_NAME,
-      storeName: DEFAULT_TBL_FILE_CONTENT_HISTORY,
-    }),
-  } as InternalDBs;
+    const pathToIdKey = `path2id\t${vaultBasePath}`;
+    let vaultRandomID = await getMetaKv(client, pathToIdKey);
 
-  // try to get vaultRandomID firstly
-  let vaultRandomID = "";
-  const vaultRandomIDInDB: string | null =
-    await db.vaultRandomIDMappingTbl.getItem(`path2id\t${vaultBasePath}`);
-  if (vaultRandomIDInDB === null) {
-    if (vaultRandomIDFromOldConfigFile !== "") {
-      // reuse the old config id
-      vaultRandomID = vaultRandomIDFromOldConfigFile;
-    } else {
-      // no old config id, we create a random one
-      vaultRandomID = nanoid();
+    if (vaultRandomID === null) {
+      vaultRandomID =
+        vaultRandomIDFromOldConfigFile !== ""
+          ? vaultRandomIDFromOldConfigFile
+          : nanoid();
+
+      if (vaultRandomID === "") {
+        throw new Error("no vaultRandomID found or generated");
+      }
+
+      const idToPathKey = `id2path\t${vaultRandomID}`;
+      await client.transaction(async (tx) => {
+        await tx.run(
+          "INSERT INTO meta_kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v",
+          [pathToIdKey, vaultRandomID]
+        );
+        await tx.run(
+          "INSERT INTO meta_kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v",
+          [idToPathKey, vaultBasePath]
+        );
+      });
     }
-    // save the id back
-    await db.vaultRandomIDMappingTbl.setItem(
-      `path2id\t${vaultBasePath}`,
-      vaultRandomID
-    );
-    await db.vaultRandomIDMappingTbl.setItem(
-      `id2path\t${vaultRandomID}`,
-      vaultBasePath
-    );
-  } else {
-    vaultRandomID = vaultRandomIDInDB;
-  }
 
-  if (vaultRandomID === "") {
-    throw Error("no vaultRandomID found or generated");
-  }
-
-  // as of 20240220, we set the version per vault, instead of global "version"
-  const originalVersion: number | null =
-    (await db.versionTbl.getItem(`${vaultRandomID}\tversion`)) ??
-    (await db.versionTbl.getItem("version"));
-  if (originalVersion === null) {
-    console.debug(
-      `no internal db version, setting it to ${DEFAULT_DB_VERSION_NUMBER}`
-    );
-    // as of 20240220, we set the version per vault, instead of global "version"
-    await db.versionTbl.setItem(
-      `${vaultRandomID}\tversion`,
-      DEFAULT_DB_VERSION_NUMBER
-    );
-  } else if (originalVersion === DEFAULT_DB_VERSION_NUMBER) {
-    // do nothing
-  } else {
-    console.debug(
-      `trying to upgrade db version from ${originalVersion} to ${DEFAULT_DB_VERSION_NUMBER}`
-    );
-    await migrateDBs(
+    const db: InternalDBs = Object.freeze({ dbPath });
+    dbClients.set(db, client);
+    activeDBs.add(db);
+    console.info(`turso db connected: ${dbPath}`);
+    return {
       db,
-      originalVersion,
-      DEFAULT_DB_VERSION_NUMBER,
       vaultRandomID,
-      profileID
-    );
+    };
+  } catch (err) {
+    await client.close();
+    throw err;
   }
+};
 
-  console.info("db connected");
+export const closeDBs = async (db?: InternalDBs): Promise<void> => {
+  if (db) {
+    activeDBs.delete(db);
+    const client = dbClients.get(db);
+    dbClients.delete(db);
+    if (client !== undefined) {
+      await client.close();
+    }
+    return;
+  }
+  const toClose = Array.from(activeDBs);
+  activeDBs.clear();
+  await Promise.all(
+    toClose.map(async (active) => {
+      const client = dbClients.get(active);
+      dbClients.delete(active);
+      if (client !== undefined) {
+        await client.close();
+      }
+    })
+  );
+};
+
+export const destroyDBs = async (db?: InternalDBs): Promise<void> => {
+  if (db) {
+    activeDBs.delete(db);
+    const client = dbClients.get(db);
+    dbClients.delete(db);
+    if (client !== undefined) {
+      await client.deleteDatabaseFiles();
+    }
+    console.info(`turso db deleted: ${db.dbPath}`);
+    return;
+  }
+  const toDestroy = Array.from(activeDBs);
+  activeDBs.clear();
+  await Promise.all(
+    toDestroy.map(async (active) => {
+      const client = dbClients.get(active);
+      dbClients.delete(active);
+      if (client !== undefined) {
+        await client.deleteDatabaseFiles();
+      }
+      console.info(`turso db deleted: ${active.dbPath}`);
+    })
+  );
+};
+
+export const getFileContentBlobStore = (
+  db: InternalDBs
+): VaultProfileBlobStore => {
+  const client = requireClient(db);
   return {
-    db: db,
-    vaultRandomID: vaultRandomID,
+    async put(
+      vaultRandomID: string,
+      profileID: string,
+      key: string,
+      bytes: Uint8Array
+    ): Promise<void> {
+      await client.run(
+        `INSERT INTO file_content_history (vault_id, profile_id, key, content)
+         VALUES (?, ?, ?, ?)
+         ON CONFLICT(vault_id, profile_id, key) DO UPDATE SET
+           content = excluded.content`,
+        [vaultRandomID, profileID, key, bytes]
+      );
+    },
+    async get(
+      vaultRandomID: string,
+      profileID: string,
+      key: string
+    ): Promise<Uint8Array | ArrayBuffer | null> {
+      const row = await client.get<FileContentRow>(
+        `SELECT content
+         FROM file_content_history
+         WHERE vault_id = ? AND profile_id = ? AND key = ?`,
+        [vaultRandomID, profileID, key]
+      );
+      if (!row || row.content == null) {
+        return null;
+      }
+      return row.content;
+    },
+    async delete(
+      vaultRandomID: string,
+      profileID: string,
+      key: string
+    ): Promise<void> {
+      await client.run(
+        `DELETE FROM file_content_history
+         WHERE vault_id = ? AND profile_id = ? AND key = ?`,
+        [vaultRandomID, profileID, key]
+      );
+    },
+    async clearVault(vaultRandomID: string): Promise<void> {
+      await client.run("DELETE FROM file_content_history WHERE vault_id = ?", [
+        vaultRandomID,
+      ]);
+    },
   };
-};
-
-export const destroyDBs = async () => {
-  // await localforage.dropInstance({
-  //   name: DEFAULT_DB_NAME,
-  // });
-  // console.info("db deleted");
-  const req = indexedDB.deleteDatabase(DEFAULT_DB_NAME);
-  req.onsuccess = (event) => {
-    console.info("db deleted");
-  };
-  req.onblocked = (event) => {
-    console.warn("trying to delete db but it was blocked");
-  };
-  req.onerror = (event) => {
-    console.error("tried to delete db but something goes wrong!");
-    console.error(event);
-  };
-};
-
-export const clearFileHistoryOfEverythingByVault = async (
-  db: InternalDBs,
-  vaultRandomID: string
-) => {
-  const keys = (await db.fileHistoryTbl.keys()).filter((x) =>
-    x.startsWith(`${vaultRandomID}\t`)
-  );
-  await db.fileHistoryTbl.removeItems(keys);
-  // for (const key of keys) {
-  //   if (key.startsWith(`${vaultRandomID}\t`)) {
-  //     await db.fileHistoryTbl.removeItem(key);
-  //   }
-  // }
-};
-
-/**
- * @deprecated But we cannot remove it. Because we want to migrate the old data.
- * @param db
- * @param vaultRandomID
- * @returns
- */
-export const getAllSyncMetaMappingByVault = async (
-  db: InternalDBs,
-  vaultRandomID: string
-) => {
-  return await Promise.all(
-    ((await db.syncMappingTbl.keys()) ?? [])
-      .filter((key) => key.startsWith(`${vaultRandomID}\t`))
-      .map(
-        async (key) =>
-          (await db.syncMappingTbl.getItem(key)) as SyncMetaMappingRecord
-      )
-  );
-};
-
-export const clearAllSyncMetaMappingByVault = async (
-  db: InternalDBs,
-  vaultRandomID: string
-) => {
-  const keys = (await db.syncMappingTbl.keys()).filter((x) =>
-    x.startsWith(`${vaultRandomID}\t`)
-  );
-  await db.syncMappingTbl.removeItems(keys);
-  // for (const key of keys) {
-  //   if (key.startsWith(`${vaultRandomID}\t`)) {
-  //     await db.syncMappingTbl.removeItem(key);
-  //   }
-  // }
 };
 
 export const insertSyncPlanRecordByVault = async (
   db: InternalDBs,
   syncPlan: SyncPlanType,
   vaultRandomID: string,
-  remoteType: SUPPORTED_SERVICES_TYPE
-) => {
-  const now = Date.now();
-  const record = {
-    ts: now,
-    tsFmt: unixTimeToStr(now),
-    vaultRandomID: vaultRandomID,
-    remoteType: remoteType,
-    syncPlan: JSON.stringify(syncPlan /* directly stringify */, null, 2),
-  } as SyncPlanRecord;
-  await db.syncPlansTbl.setItem(`${vaultRandomID}\t${now}`, record);
+  remoteType: SUPPORTED_SERVICES_TYPE,
+  nowMs: number = Date.now()
+): Promise<void> => {
+  const serialized = JSON.stringify(syncPlan, null, 2);
+  await requireClient(db).run(
+    `INSERT INTO sync_plans_history (vault_id, ts, remote_type, sync_plan)
+     VALUES (?, ?, ?, ?)`,
+    [vaultRandomID, nowMs, remoteType, serialized]
+  );
 };
 
-export const clearAllSyncPlanRecords = async (db: InternalDBs) => {
-  await db.syncPlansTbl.clear();
+export const clearAllSyncPlanRecords = async (
+  db: InternalDBs
+): Promise<void> => {
+  await requireClient(db).run("DELETE FROM sync_plans_history");
 };
 
 export const readAllSyncPlanRecordTextsByVault = async (
   db: InternalDBs,
   vaultRandomID: string
-) => {
-  const records = [] as SyncPlanRecord[];
-  await db.syncPlansTbl.iterate((value, key, iterationNumber) => {
-    if (key.startsWith(`${vaultRandomID}\t`)) {
-      records.push(value as SyncPlanRecord);
-    }
-  });
-  records.sort((a, b) => -(a.ts - b.ts)); // descending
-
-  if (records === undefined) {
-    return [] as string[];
-  } else {
-    return records.map((x) => x.syncPlan);
-  }
+): Promise<string[]> => {
+  const rows = await requireClient(db).all<SyncPlanRow>(
+    `SELECT sync_plan
+     FROM sync_plans_history
+     WHERE vault_id = ?
+     ORDER BY ts DESC, id DESC`,
+    [vaultRandomID]
+  );
+  return rows.map((row) => row.sync_plan);
 };
 
 /**
- * We remove records that are older than 1 days or 20 records.
- * It's a heavy operation, so we shall not place it in the start up.
- * @param db
+ * Remove sync plan records older than 7 days, and cap total retained records to 20 newest.
  */
-export const clearExpiredSyncPlanRecords = async (db: InternalDBs) => {
-  const MILLISECONDS_OLD = 1000 * 60 * 60 * 24 * 1; // 1 days
-  const COUNT_TO_MANY = 20;
-
-  const currTs = Date.now();
-  const expiredTs = currTs - MILLISECONDS_OLD;
-
-  let records = (await db.syncPlansTbl.keys()).map((key) => {
-    const ts = Number.parseInt(key.split("\t")[1]);
-    const expired = ts <= expiredTs;
-    return {
-      ts: ts,
-      key: key,
-      expired: expired,
-    };
+export const clearExpiredSyncPlanRecords = async (
+  db: InternalDBs,
+  nowMs: number = Date.now()
+): Promise<void> => {
+  const expiredTs = nowMs - SYNC_PLAN_RETENTION_MS;
+  await requireClient(db).transaction(async (tx) => {
+    await tx.run("DELETE FROM sync_plans_history WHERE ts <= ?", [expiredTs]);
+    await tx.run(
+      `DELETE FROM sync_plans_history
+       WHERE id NOT IN (
+         SELECT id
+         FROM sync_plans_history
+         ORDER BY ts DESC, id DESC
+         LIMIT ?
+       )`,
+      [SYNC_PLAN_MAX_RECORDS]
+    );
   });
-
-  const keysToRemove = new Set(
-    records.filter((x) => x.expired).map((x) => x.key)
-  );
-
-  if (records.length - keysToRemove.size > COUNT_TO_MANY) {
-    // we need to find out records beyond 100 records
-    records = records.filter((x) => !x.expired); // shrink the array
-    records.sort((a, b) => -(a.ts - b.ts)); // descending
-    records.slice(COUNT_TO_MANY).forEach((element) => {
-      keysToRemove.add(element.key);
-    });
-  }
-
-  // const ps = [] as Promise<void>[];
-  // keysToRemove.forEach((element) => {
-  //   ps.push(db.syncPlansTbl.removeItem(element));
-  // });
-  // await Promise.all(ps);
-  await db.syncPlansTbl.removeItems(Array.from(keysToRemove));
 };
 
 export const getAllPrevSyncRecordsByVaultAndProfile = async (
   db: InternalDBs,
   vaultRandomID: string,
   profileID: string
-) => {
-  const res: Entity[] = [];
-  const kv: Record<string, Entity | null> =
-    await db.prevSyncRecordsTbl.getItems();
-  for (const key of Object.getOwnPropertyNames(kv)) {
-    if (key.startsWith(`${vaultRandomID}\t${profileID}\t`)) {
-      const val = kv[key];
-      if (val !== null) {
-        res.push(val);
-      }
-    }
-  }
-  return res;
+): Promise<EncryptedEntity[]> => {
+  const rows = await requireClient(db).all<PrevSyncRecordRow>(
+    `SELECT
+       key,
+       key_raw,
+       key_enc,
+       size,
+       size_raw,
+       size_enc,
+       mtime_cli,
+       mtime_svr,
+       ctime_cli,
+       prev_sync_time,
+       hash,
+       etag,
+       synthesized_folder,
+       synthesized_file
+     FROM prev_sync_records
+     WHERE vault_id = ? AND profile_id = ?`,
+    [vaultRandomID, profileID]
+  );
+  return rows.map(rowToEncryptedEntity);
 };
 
 export const upsertPrevSyncRecordByVaultAndProfile = async (
@@ -469,10 +483,93 @@ export const upsertPrevSyncRecordByVaultAndProfile = async (
   vaultRandomID: string,
   profileID: string,
   prevSync: Entity
-) => {
-  await db.prevSyncRecordsTbl.setItem(
-    `${vaultRandomID}\t${profileID}\t${prevSync.key}`,
-    prevSync
+): Promise<void> => {
+  const context = "localdb.upsertPrevSyncRecordByVaultAndProfile";
+  assertValidEntitySize(prevSync, context);
+
+  if (!Number.isInteger(prevSync.sizeRaw)) {
+    throw new Error(
+      `[${context}] Entity "${prevSync.key}" has non-integer sizeRaw=${String(prevSync.sizeRaw)}`
+    );
+  }
+  if (prevSync.size !== undefined && !Number.isInteger(prevSync.size)) {
+    throw new Error(
+      `[${context}] Entity "${prevSync.key}" has non-integer size=${String(prevSync.size)}`
+    );
+  }
+
+  const sizeEnc = prevSync.sizeEnc ?? prevSync.sizeRaw;
+  if (!isValidByteSize(sizeEnc) || !Number.isInteger(sizeEnc)) {
+    throw new Error(
+      `[${context}] Entity "${prevSync.key}" has invalid sizeEnc=${String(sizeEnc)}`
+    );
+  }
+
+  const keyRaw = prevSync.keyRaw;
+  if (keyRaw.length === 0) {
+    throw new Error(
+      `[${context}] Entity "${prevSync.key}" is missing a valid non-empty keyRaw`
+    );
+  }
+
+  const keyEnc = prevSync.keyEnc ?? keyRaw;
+  if (keyEnc.length === 0) {
+    throw new Error(
+      `[${context}] Entity "${prevSync.key}" is missing a valid non-empty keyEnc`
+    );
+  }
+
+  await requireClient(db).run(
+    `INSERT INTO prev_sync_records (
+       vault_id,
+       profile_id,
+       key,
+       key_raw,
+       key_enc,
+       size,
+       size_raw,
+       size_enc,
+       mtime_cli,
+       mtime_svr,
+       ctime_cli,
+       prev_sync_time,
+       hash,
+       etag,
+       synthesized_folder,
+       synthesized_file
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(vault_id, profile_id, key) DO UPDATE SET
+       key_raw = excluded.key_raw,
+       key_enc = excluded.key_enc,
+       size = excluded.size,
+       size_raw = excluded.size_raw,
+       size_enc = excluded.size_enc,
+       mtime_cli = excluded.mtime_cli,
+       mtime_svr = excluded.mtime_svr,
+       ctime_cli = excluded.ctime_cli,
+       prev_sync_time = excluded.prev_sync_time,
+       hash = excluded.hash,
+       etag = excluded.etag,
+       synthesized_folder = excluded.synthesized_folder,
+       synthesized_file = excluded.synthesized_file`,
+    [
+      vaultRandomID,
+      profileID,
+      prevSync.key,
+      keyRaw,
+      keyEnc,
+      prevSync.size ?? null,
+      prevSync.sizeRaw,
+      sizeEnc,
+      toOptionalFiniteInt(prevSync.mtimeCli),
+      toOptionalFiniteInt(prevSync.mtimeSvr),
+      toOptionalFiniteInt(prevSync.ctimeCli),
+      toOptionalFiniteInt(prevSync.prevSyncTime),
+      prevSync.hash ?? null,
+      prevSync.etag ?? null,
+      prevSync.synthesizedFolder ? 1 : 0,
+      prevSync.synthesizedFile ? 1 : 0,
+    ]
   );
 };
 
@@ -481,86 +578,100 @@ export const clearPrevSyncRecordByVaultAndProfile = async (
   vaultRandomID: string,
   profileID: string,
   key: string
-) => {
-  await db.prevSyncRecordsTbl.removeItem(
-    `${vaultRandomID}\t${profileID}\t${key}`
+): Promise<void> => {
+  await requireClient(db).run(
+    `DELETE FROM prev_sync_records
+     WHERE vault_id = ? AND profile_id = ? AND key = ?`,
+    [vaultRandomID, profileID, key]
   );
 };
 
 export const clearAllPrevSyncRecordByVault = async (
   db: InternalDBs,
   vaultRandomID: string
-) => {
-  const keys = (await db.prevSyncRecordsTbl.keys()).filter((x) =>
-    x.startsWith(`${vaultRandomID}\t`)
+): Promise<void> => {
+  await requireClient(db).run(
+    "DELETE FROM prev_sync_records WHERE vault_id = ?",
+    [vaultRandomID]
   );
-  await db.prevSyncRecordsTbl.removeItems(keys);
-};
-
-export const clearAllLoggerOutputRecords = async (db: InternalDBs) => {
-  await db.loggerOutputTbl.clear();
-  console.debug(`successfully clearAllLoggerOutputRecords`);
 };
 
 export const upsertLastSuccessSyncTimeByVault = async (
   db: InternalDBs,
   vaultRandomID: string,
   millis: number
-) => {
-  await db.simpleKVForMiscTbl.setItem(
+): Promise<void> => {
+  await setMetaKv(
+    requireClient(db),
     `${vaultRandomID}-lastSuccessSyncMillis`,
-    millis
+    String(millis)
   );
 };
 
 export const getLastSuccessSyncTimeByVault = async (
   db: InternalDBs,
   vaultRandomID: string
-) => {
-  return (await db.simpleKVForMiscTbl.getItem(
+): Promise<number | null> => {
+  const raw = await getMetaKv(
+    requireClient(db),
     `${vaultRandomID}-lastSuccessSyncMillis`
-  )) as number | null | undefined;
+  );
+  if (raw === null) {
+    return null;
+  }
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) ? parsed : null;
 };
 
 export const upsertLastFailedSyncTimeByVault = async (
   db: InternalDBs,
   vaultRandomID: string,
   millis: number
-) => {
-  await db.simpleKVForMiscTbl.setItem(
+): Promise<void> => {
+  await setMetaKv(
+    requireClient(db),
     `${vaultRandomID}-lastFailedSyncMillis`,
-    millis
+    String(millis)
   );
 };
 
 export const getLastFailedSyncTimeByVault = async (
   db: InternalDBs,
   vaultRandomID: string
-) => {
-  return (await db.simpleKVForMiscTbl.getItem(
+): Promise<number | null> => {
+  const raw = await getMetaKv(
+    requireClient(db),
     `${vaultRandomID}-lastFailedSyncMillis`
-  )) as number | null | undefined;
+  );
+  if (raw === null) {
+    return null;
+  }
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) ? parsed : null;
 };
 
 export const upsertPluginVersionByVault = async (
   db: InternalDBs,
   vaultRandomID: string,
   newVersion: string
-) => {
-  let oldVersion: string | null = await db.simpleKVForMiscTbl.getItem(
-    `${vaultRandomID}-pluginversion`
-  );
-  if (oldVersion === null) {
-    oldVersion = "0.0.0";
-  }
-  await db.simpleKVForMiscTbl.setItem(
-    `${vaultRandomID}-pluginversion`,
-    newVersion
-  );
+): Promise<{ oldVersion: string; newVersion: string }> => {
+  const kvKey = `${vaultRandomID}-pluginversion`;
+  const oldVersion = await requireClient(db).transaction(async (tx) => {
+    const existing = await tx.get<MetaKvRow>(
+      "SELECT v FROM meta_kv WHERE k = ?",
+      [kvKey]
+    );
+    const prev = existing ? existing.v : "0.0.0";
+    await tx.run(
+      "INSERT INTO meta_kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v",
+      [kvKey, newVersion]
+    );
+    return prev;
+  });
 
   return {
-    oldVersion: oldVersion,
-    newVersion: newVersion,
+    oldVersion,
+    newVersion,
   };
 };
 
@@ -568,40 +679,40 @@ export const insertProfilerResultByVault = async (
   db: InternalDBs,
   profilerStr: string,
   vaultRandomID: string,
-  remoteType: SUPPORTED_SERVICES_TYPE
-) => {
-  const now = Date.now();
-  await db.profilerResultsTbl.setItem(`${vaultRandomID}\t${now}`, profilerStr);
-
-  // clear older one while writing
-  const records = (await db.profilerResultsTbl.keys())
-    .filter((x) => x.startsWith(`${vaultRandomID}\t`))
-    .map((x) => Number.parseInt(x.split("\t")[1]));
-  records.sort((a, b) => -(a - b)); // descending
-  while (records.length > 5) {
-    const ts = records.pop()!;
-    await db.profilerResultsTbl.removeItem(`${vaultRandomID}\t${ts}`);
-  }
+  remoteType: SUPPORTED_SERVICES_TYPE,
+  nowMs: number = Date.now()
+): Promise<void> => {
+  await requireClient(db).transaction(async (tx) => {
+    await tx.run(
+      `INSERT INTO profiler_results (vault_id, ts, remote_type, content)
+       VALUES (?, ?, ?, ?)`,
+      [vaultRandomID, nowMs, remoteType, profilerStr]
+    );
+    await tx.run(
+      `DELETE FROM profiler_results
+       WHERE vault_id = ?
+         AND id NOT IN (
+           SELECT id
+           FROM profiler_results
+           WHERE vault_id = ?
+           ORDER BY ts DESC, id DESC
+           LIMIT ?
+         )`,
+      [vaultRandomID, vaultRandomID, PROFILER_MAX_RECORDS_PER_VAULT]
+    );
+  });
 };
 
 export const readAllProfilerResultsByVault = async (
   db: InternalDBs,
   vaultRandomID: string
-) => {
-  const records = [] as { val: string; ts: number }[];
-  await db.profilerResultsTbl.iterate((value, key, iterationNumber) => {
-    if (key.startsWith(`${vaultRandomID}\t`)) {
-      records.push({
-        val: value as string,
-        ts: Number.parseInt(key.split("\t")[1]),
-      });
-    }
-  });
-  records.sort((a, b) => -(a.ts - b.ts)); // descending
-
-  if (records === undefined) {
-    return [] as string[];
-  } else {
-    return records.map((x) => x.val);
-  }
+): Promise<string[]> => {
+  const rows = await requireClient(db).all<ProfilerResultRow>(
+    `SELECT content
+     FROM profiler_results
+     WHERE vault_id = ?
+     ORDER BY ts DESC, id DESC`,
+    [vaultRandomID]
+  );
+  return rows.map((row) => row.content);
 };

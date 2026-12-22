@@ -1,5 +1,17 @@
 import type { Entity } from "../../src/baseTypes";
-import type { InternalDBs } from "../../src/localdb";
+import {
+  type InternalDBs,
+  getFileContentBlobStore,
+} from "../../src/localdb";
+
+function toExactArrayBuffer(data: Uint8Array | ArrayBuffer): ArrayBuffer {
+  if (data instanceof ArrayBuffer) {
+    return data.slice(0);
+  }
+  const out = new ArrayBuffer(data.byteLength);
+  new Uint8Array(out).set(data);
+  return out;
+}
 
 export const upsertFileContentHistoryByVaultAndProfile = async (
   db: InternalDBs,
@@ -7,10 +19,18 @@ export const upsertFileContentHistoryByVaultAndProfile = async (
   profileID: string,
   prevSync: Entity,
   prevContent: ArrayBuffer
-) => {
-  await db.fileContentHistoryTbl.setItem(
-    `${vaultRandomID}\t${profileID}\t${prevSync.key}`,
-    prevContent
+): Promise<void> => {
+  if (!prevSync.key) {
+    throw new Error(
+      "[pro/localdb.upsertFileContentHistoryByVaultAndProfile] Entity is missing a valid key"
+    );
+  }
+  const bytes = new Uint8Array(prevContent);
+  await getFileContentBlobStore(db).put(
+    vaultRandomID,
+    profileID,
+    prevSync.key,
+    bytes
   );
 };
 
@@ -19,10 +39,16 @@ export const getFileContentHistoryByVaultAndProfile = async (
   vaultRandomID: string,
   profileID: string,
   prevSync: Entity
-) => {
-  return (await db.fileContentHistoryTbl.getItem(
-    `${vaultRandomID}\t${profileID}\t${prevSync.key}`
-  )) as ArrayBuffer | null | undefined;
+): Promise<ArrayBuffer | null> => {
+  const raw = await getFileContentBlobStore(db).get(
+    vaultRandomID,
+    profileID,
+    prevSync.key
+  );
+  if (raw === null) {
+    return null;
+  }
+  return toExactArrayBuffer(raw);
 };
 
 export const clearFileContentHistoryByVaultAndProfile = async (
@@ -30,18 +56,13 @@ export const clearFileContentHistoryByVaultAndProfile = async (
   vaultRandomID: string,
   profileID: string,
   key: string
-) => {
-  await db.fileContentHistoryTbl.removeItem(
-    `${vaultRandomID}\t${profileID}\t${key}`
-  );
+): Promise<void> => {
+  await getFileContentBlobStore(db).delete(vaultRandomID, profileID, key);
 };
 
 export const clearAllFileContentHistoryByVault = async (
   db: InternalDBs,
   vaultRandomID: string
-) => {
-  const keys = (await db.fileContentHistoryTbl.keys()).filter((x) =>
-    x.startsWith(`${vaultRandomID}\t`)
-  );
-  await db.fileContentHistoryTbl.removeItems(keys);
+): Promise<void> => {
+  await getFileContentBlobStore(db).clearVault(vaultRandomID);
 };
