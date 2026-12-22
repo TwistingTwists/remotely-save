@@ -1,9 +1,27 @@
+import * as path from "path";
 import type { HeadObjectCommandOutput, _Object } from "@aws-sdk/client-s3";
 import {
   type Entity,
   assertValidEntitySize,
   isValidByteSize,
 } from "./baseTypes";
+
+export const simpleTransRemotePrefix = (x: string): string => {
+  if (x === undefined) {
+    return "";
+  }
+  let y = path.posix.normalize(x.trim());
+  if (y === undefined || y === "" || y === "/" || y === ".") {
+    return "";
+  }
+  if (y.startsWith("/")) {
+    y = y.slice(1);
+  }
+  if (!y.endsWith("/")) {
+    y = `${y}/`;
+  }
+  return y;
+};
 
 export interface S3StatFallback {
   readonly size?: number;

@@ -49,7 +49,11 @@ import {
 } from "./fsOnedrive";
 import { simpleTransRemotePrefix } from "./fsS3";
 import type { TransItemType } from "./i18n";
-import { exportQrCodeUri, parseSettingsImport } from "./importExport";
+import {
+  applyImportedSettings,
+  exportQrCodeUri,
+  parseSettingsImport,
+} from "./importExport";
 import {
   clearAllPrevSyncRecordByVault,
   clearAllSyncPlanRecords,
@@ -2253,9 +2257,9 @@ export class RemotelySaveSettingTab extends PluginSettingTab {
           .setValue(`${(this.plugin.settings.onlyAllowPaths ?? []).join("\n")}`)
           .onChange(async (value) => {
             this.plugin.settings.onlyAllowPaths = value
-              .trim()
               .split("\n")
-              .filter((x) => x.trim() !== "");
+              .map((x) => x.trim())
+              .filter((x) => x !== "");
             await this.plugin.saveSettings();
           });
         textArea.inputEl.rows = 10;
@@ -2710,18 +2714,10 @@ export class RemotelySaveSettingTab extends PluginSettingTab {
               if (parsed.status === "error") {
                 new Notice(parsed.message);
               } else if (parsed.result !== undefined) {
-                const copied = cloneDeep(parsed.result);
-                if (copied.s3 !== undefined) {
-                  copied.s3 = Object.assign(
-                    {},
-                    this.plugin.settings.s3,
-                    copied.s3
-                  );
-                }
-                this.plugin.settings = Object.assign(
-                  {},
+                this.plugin.settings = applyImportedSettings(
                   this.plugin.settings,
-                  copied
+                  parsed.result,
+                  { rawS3Only: parsed.rawS3Only }
                 );
                 await this.plugin.saveSettings();
                 new Notice(
@@ -2730,6 +2726,7 @@ export class RemotelySaveSettingTab extends PluginSettingTab {
                   })
                 );
                 importSettingText?.setValue("");
+                this.display();
               }
             } catch (e) {
               new Notice(`${e}`);
@@ -3017,6 +3014,12 @@ export class RemotelySaveSettingTab extends PluginSettingTab {
       .addButton(async (button) => {
         button.setButtonText(t("settings_resetcache_button"));
         button.onClick(async () => {
+          if (this.plugin.isSyncing) {
+            new Notice(
+              "Cannot reset cache while a sync is running. Please wait for sync to finish."
+            );
+            return;
+          }
           await destroyDBs(this.plugin.db);
           new Notice(t("settings_resetcache_notice"));
           this.plugin.unload();

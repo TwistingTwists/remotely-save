@@ -42,7 +42,10 @@ import {
   fromS3ObjectToEntity,
   getRemoteWithPrefixPath,
   needsReliableStatFallback,
+  simpleTransRemotePrefix,
 } from "./fsS3Helpers";
+
+export { simpleTransRemotePrefix };
 
 ////////////////////////////////////////////////////////////////////////////////
 // special handler using Obsidian requestUrl
@@ -171,23 +174,6 @@ class ObsHttpHandler extends FetchHttpHandler {
 ////////////////////////////////////////////////////////////////////////////////
 // other stuffs
 ////////////////////////////////////////////////////////////////////////////////
-
-export const simpleTransRemotePrefix = (x: string) => {
-  if (x === undefined) {
-    return "";
-  }
-  let y = path.posix.normalize(x.trim());
-  if (y === undefined || y === "" || y === "/" || y === ".") {
-    return "";
-  }
-  if (y.startsWith("/")) {
-    y = y.slice(1);
-  }
-  if (!y.endsWith("/")) {
-    y = `${y}/`;
-  }
-  return y;
-};
 
 export const DEFAULT_S3_CONFIG: S3Config = {
   s3Endpoint: "",

@@ -97,7 +97,7 @@ import { DEFAULT_WEBDAV_CONFIG } from "./fsWebdav";
 import { DEFAULT_WEBDIS_CONFIG } from "./fsWebdis";
 import { I18n } from "./i18n";
 import type { LangTypeAndAuto, TransItemType } from "./i18n";
-import { importQrCodeUri } from "./importExport";
+import { applyImportedSettings, importQrCodeUri } from "./importExport";
 import {
   type InternalDBs,
   clearExpiredSyncPlanRecords,
@@ -105,7 +105,7 @@ import {
   getLastFailedSyncTimeByVault,
   getLastSuccessSyncTimeByVault,
   prepareDBs,
-  readAllSyncPlanRecordTextsByVault,
+  readLatestSyncPlanRecordTextByVault,
   upsertLastFailedSyncTimeByVault,
   upsertLastSuccessSyncTimeByVault,
   upsertPluginVersionByVault,
@@ -236,6 +236,8 @@ export default class RemotelySavePlugin extends Plugin {
   syncEvent?: Events;
   appContainerObserver?: MutationObserver;
   lastProtectAbortError?: ProtectModifyAbortError;
+  syncPlanClearTimeoutID?: number;
+  isUnloaded = false;
 
   async syncRun(triggerSource: SyncTriggerSourceType = "manual") {
     let profiler: Profiler | undefined = undefined;
@@ -606,15 +608,14 @@ export default class RemotelySavePlugin extends Plugin {
     this.enableAutoClearSyncPlanHist();
 
     this.registerObsidianProtocolHandler(COMMAND_URI, async (inputParams) => {
-      // console.debug(inputParams);
       const parsed = importQrCodeUri(inputParams, this.app.vault.getName());
       if (parsed.status === "error") {
         new Notice(parsed.message);
-      } else {
-        const copied = cloneDeep(parsed.result);
-        // new Notice(JSON.stringify(copied))
-        this.settings = Object.assign({}, this.settings, copied);
-        this.saveSettings();
+      } else if (parsed.result !== undefined) {
+        this.settings = applyImportedSettings(this.settings, parsed.result, {
+          rawS3Only: parsed.rawS3Only,
+        });
+        await this.saveSettings();
         new Notice(
           t("protocol_saveqr", {
             manifestName: this.manifest.name,
@@ -1265,11 +1266,11 @@ export default class RemotelySavePlugin extends Plugin {
           return;
         }
 
-        const records = await readAllSyncPlanRecordTextsByVault(
+        const latestRecord = await readLatestSyncPlanRecordTextByVault(
           this.db,
           this.vaultRandomID
         );
-        if (records.length === 0) {
+        if (latestRecord === undefined) {
           new Notice(
             "No saved sync plan found yet. Run a sync or dry run first."
           );
@@ -1278,7 +1279,7 @@ export default class RemotelySavePlugin extends Plugin {
 
         try {
           // SAFETY: sync_plans_history rows are JSON-serialized SyncPlanType maps written by insertSyncPlanRecordByVault.
-          const latestPlan = JSON.parse(records[0]) as SyncPlanType;
+          const latestPlan = JSON.parse(latestRecord) as SyncPlanType;
           const report = analyzeSyncPlan(latestPlan, {
             protectModifyPercentage: this.settings.protectModifyPercentage ?? 50,
           });
@@ -1381,6 +1382,11 @@ export default class RemotelySavePlugin extends Plugin {
 
   async onunload() {
     console.info(`unloading plugin ${this.manifest.id}`);
+    this.isUnloaded = true;
+    if (this.syncPlanClearTimeoutID !== undefined) {
+      window.clearTimeout(this.syncPlanClearTimeoutID);
+      this.syncPlanClearTimeoutID = undefined;
+    }
     this.syncRibbon = undefined;
     if (this.appContainerObserver !== undefined) {
       this.appContainerObserver.disconnect();
@@ -1488,6 +1494,10 @@ export default class RemotelySavePlugin extends Plugin {
     }
     if (this.settings.onlyAllowPaths === undefined) {
       this.settings.onlyAllowPaths = [];
+    } else {
+      this.settings.onlyAllowPaths = this.settings.onlyAllowPaths
+        .map((x) => x.trim())
+        .filter((x) => x !== "");
     }
     if (this.settings.enableStatusBarInfo === undefined) {
       this.settings.enableStatusBarInfo = true;
@@ -1819,6 +1829,10 @@ export default class RemotelySavePlugin extends Plugin {
       return undefined;
     }
     const base = vaultBasePath.replace(/[/\\]+$/, "");
+    if (this.manifest.dir && this.manifest.dir.trim() !== "") {
+      const rel = this.manifest.dir.replace(/^[/\\]+|[/\\]+$/g, "");
+      return `${base}/${rel}`;
+    }
     const configDir = this.app.vault.configDir.replace(/^[/\\]+|[/\\]+$/g, "");
     const pluginId = this.manifest.id.replace(/^[/\\]+|[/\\]+$/g, "");
     return `${base}/${configDir}/plugins/${pluginId}`;
@@ -2165,15 +2179,30 @@ export default class RemotelySavePlugin extends Plugin {
     const initClearSyncPlanHistAfterMilliseconds = 1000 * 45;
     const autoClearSyncPlanHistAfterMilliseconds = 1000 * 60 * 5;
 
+    const runCleanup = async () => {
+      if (this.isUnloaded || this.db === undefined) {
+        return;
+      }
+      try {
+        await clearExpiredSyncPlanRecords(this.db);
+      } catch (e) {
+        console.warn("Skipping expired sync plan cleanup", e);
+      }
+    };
+
     this.app.workspace.onLayoutReady(() => {
+      if (this.isUnloaded) {
+        return;
+      }
       // init run
-      window.setTimeout(() => {
-        clearExpiredSyncPlanRecords(this.db);
+      this.syncPlanClearTimeoutID = window.setTimeout(() => {
+        this.syncPlanClearTimeoutID = undefined;
+        void runCleanup();
       }, initClearSyncPlanHistAfterMilliseconds);
 
       // scheduled run
       const intervalID = window.setInterval(() => {
-        clearExpiredSyncPlanRecords(this.db);
+        void runCleanup();
       }, autoClearSyncPlanHistAfterMilliseconds);
       this.registerInterval(intervalID);
     });

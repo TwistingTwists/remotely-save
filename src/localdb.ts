@@ -427,6 +427,21 @@ export const readAllSyncPlanRecordTextsByVault = async (
   return rows.map((row) => row.sync_plan);
 };
 
+export const readLatestSyncPlanRecordTextByVault = async (
+  db: InternalDBs,
+  vaultRandomID: string
+): Promise<string | undefined> => {
+  const row = await requireClient(db).get<SyncPlanRow>(
+    `SELECT sync_plan
+     FROM sync_plans_history
+     WHERE vault_id = ?
+     ORDER BY ts DESC, id DESC
+     LIMIT 1`,
+    [vaultRandomID]
+  );
+  return row?.sync_plan;
+};
+
 /**
  * Remove sync plan records older than 7 days, and cap total retained records to 20 newest.
  */

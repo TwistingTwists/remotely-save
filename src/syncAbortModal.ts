@@ -1,4 +1,4 @@
-import { type App, Modal, Notice } from "obsidian";
+import { type App, Modal, Notice, TFile } from "obsidian";
 import {
   type AbortItemCategory,
   type SyncAbortItem,
@@ -177,6 +177,22 @@ export class SyncAbortInvestigationModal extends Modal {
           category: "phantom_corrupted_prev_sync",
         }),
       },
+      ...(c.phantom_mtime_only > 0
+        ? [
+            {
+              id: "phantom_mtime_only",
+              label: "Mtime-Only Changes",
+              count: c.phantom_mtime_only,
+              tone: "warn" as const,
+              isActive: (f: SyncAbortItemFilter) =>
+                f.category === "phantom_mtime_only",
+              apply: () => ({
+                onlyAbortItems: false,
+                category: "phantom_mtime_only" as const,
+              }),
+            },
+          ]
+        : []),
       {
         id: "real_local_edit",
         label: "Real Local Edits",
@@ -285,10 +301,11 @@ export class SyncAbortInvestigationModal extends Modal {
       for (const entry of this.report.countsByExt.slice(0, 5)) {
         const weakSuffix =
           entry.weakEtagCount > 0 ? `, ${entry.weakEtagCount} W/` : "";
+        const extLabel = entry.ext === "(no ext)" ? "(no ext)" : `.${entry.ext}`;
         const chip = group.createEl("button", {
           type: "button",
           cls: "rs-abort-chip",
-          text: `.${entry.ext} (${entry.count}${weakSuffix})`,
+          text: `${extLabel} (${entry.count}${weakSuffix})`,
         });
         chip.addEventListener("click", () => {
           this.filter.ext = entry.ext;
@@ -569,16 +586,29 @@ export class SyncAbortInvestigationModal extends Modal {
     }
 
     const actions = details.createDiv({ cls: "rs-abort-detail-actions" });
-    const openBtn = actions.createEl("button", {
-      type: "button",
-      cls: "mod-cta",
-      text: "Open file",
-    });
-    openBtn.addEventListener("click", (evt) => {
-      evt.stopPropagation();
-      void this.app.workspace.openLinkText(item.key, "", false);
-      this.close();
-    });
+    const localAbstract = this.app.vault.getAbstractFileByPath(item.key);
+    if (item.localSize !== undefined && localAbstract instanceof TFile) {
+      const openBtn = actions.createEl("button", {
+        type: "button",
+        cls: "mod-cta",
+        text: "Open file",
+      });
+      openBtn.addEventListener("click", (evt) => {
+        evt.stopPropagation();
+        const fresh = this.app.vault.getAbstractFileByPath(item.key);
+        if (fresh instanceof TFile) {
+          void this.app.workspace.getLeaf(false).openFile(fresh);
+          this.close();
+        } else {
+          new Notice(`Local file no longer exists: ${item.key}`);
+        }
+      });
+    } else {
+      actions.createSpan({
+        cls: "rs-abort-empty",
+        text: "Not present locally (cannot open without creating a file).",
+      });
+    }
   }
 
   private renderFooter(container: HTMLElement) {

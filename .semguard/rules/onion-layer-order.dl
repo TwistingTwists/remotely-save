@@ -2,6 +2,7 @@
 % Layers 0 and 1 never import `obsidian`.
 layer("src/baseTypes.ts", 0).
 layer("src/fsS3Helpers.ts", 1).
+layer("src/settingsImportHelpers.ts", 1).
 layer("src/syncAbortAnalyzer.ts", 1).
 layer("src/tursoDriver.ts", 2).
 layer("src/localdb.ts", 2).
