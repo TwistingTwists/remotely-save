@@ -17,6 +17,7 @@ import {
   doActualSync,
   ensembleMixedEnties,
   getSyncPlanInplace,
+  splitFourStepsOnEntityMappings,
 } from "../src/sync";
 
 describe("Sync: checkIsSkipItemOrNotByName", () => {
@@ -504,5 +505,75 @@ describe("Sync: prevSync S3 mtime skew, ProtectModifyAbortError, and sizeEnc bou
         ".obsidian"
       )
     ).rejects.toThrow(/sizeEnc/i);
+  });
+
+  it("marks fresh-DB mtime-skewed files equal (branch 41) when content hash matches, while keeping modified same-size files as conflict", async () => {
+    const localMtime = 1793550974000;
+    const remoteUploadMtime = 1797576671000;
+
+    const mappings = {
+      "identical.md": {
+        key: "identical.md",
+        local: makeEncryptedEntity("identical.md", {
+          mtimeCli: localMtime,
+          mtimeSvr: localMtime,
+          size: 26,
+          sizeRaw: 26,
+          sizeEnc: 26,
+        }),
+        remote: makeEncryptedEntity("identical.md", {
+          mtimeCli: remoteUploadMtime,
+          mtimeSvr: remoteUploadMtime,
+          size: 26,
+          sizeRaw: 26,
+          sizeEnc: 26,
+          etag: '"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"',
+        }),
+      },
+      "edited-same-size.md": {
+        key: "edited-same-size.md",
+        local: makeEncryptedEntity("edited-same-size.md", {
+          mtimeCli: remoteUploadMtime + 60_000,
+          mtimeSvr: remoteUploadMtime + 60_000,
+          size: 26,
+          sizeRaw: 26,
+          sizeEnc: 26,
+        }),
+        remote: makeEncryptedEntity("edited-same-size.md", {
+          mtimeCli: remoteUploadMtime,
+          mtimeSvr: remoteUploadMtime,
+          size: 26,
+          sizeRaw: 26,
+          sizeEnc: 26,
+          etag: '"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"',
+        }),
+      },
+    } satisfies Record<string, MixedEntity>;
+
+    const plan = await getSyncPlanInplace(
+      mappings,
+      -1,
+      "keep_newer",
+      "bidirectional",
+      undefined,
+      makeSettings(),
+      "manual",
+      ".obsidian",
+      async (key) => key === "identical.md"
+    );
+
+    expect(plan["identical.md"].decision).toBe("equal");
+    expect(plan["identical.md"].decisionBranch).toBe(41);
+    expect(plan["identical.md"].change).toBe(false);
+
+    expect(plan["edited-same-size.md"].decision).toBe(
+      "conflict_created_then_keep_local"
+    );
+    expect(plan["edited-same-size.md"].decisionBranch).toBe(11);
+    expect(plan["edited-same-size.md"].change).toBe(true);
+
+    const steps = splitFourStepsOnEntityMappings(plan);
+    expect(steps.allFilesCount).toBe(2);
+    expect(steps.realModifyDeleteCount).toBe(1);
   });
 });

@@ -20,6 +20,10 @@ import { copyFile, copyFileOrFolder, copyFolder } from "../../src/copyLogic";
 import type { FakeFs } from "../../src/fsAll";
 import type { FakeFsEncrypt } from "../../src/fsEncrypt";
 import {
+  doesLocalContentMatchS3ETag,
+  parseStrongS3ETag,
+} from "../../src/fsS3Helpers";
+import {
   type InternalDBs,
   clearPrevSyncRecordByVaultAndProfile,
   getAllPrevSyncRecordsByVaultAndProfile,
@@ -560,6 +564,11 @@ export const ensembleMixedEnties = async (
   return finalMappings;
 };
 
+export type LocalContentMatcherFunc = (
+  key: string,
+  remoteEntity: EncryptedEntity
+) => Promise<boolean>;
+
 /**
  * Heavy lifting.
  * Basically follow the sync algorithm of https://github.com/Jwink3101/syncrclone
@@ -573,7 +582,8 @@ export const getSyncPlanInplace = async (
   profiler: Profiler | undefined,
   settings: RemotelySavePluginSettings,
   triggerSource: SyncTriggerSourceType,
-  configDir: string
+  configDir: string,
+  isLocalContentEqualToRemote?: LocalContentMatcherFunc
 ) => {
   profiler?.addIndent();
   profiler?.insert("getSyncPlanInplace: enter");
@@ -839,7 +849,19 @@ export const getSyncPlanInplace = async (
               prevSync?.mtimeSvr === remote.mtimeSvr) &&
             prevSync?.sizeEnc === remote.sizeEnc;
 
-          if (localEqualPrevSync && !remoteEqualPrevSync) {
+          const matchedByContentHash =
+            !(localEqualPrevSync && remoteEqualPrevSync) &&
+            local.sizeEnc === remote.sizeEnc &&
+            isLocalContentEqualToRemote !== undefined &&
+            (await isLocalContentEqualToRemote(key, remote));
+
+          if (matchedByContentHash) {
+            // Cryptographically verified identical bytes (e.g. fresh Turso DB / mtime skew on S3).
+            mixedEntry.decisionBranch = 41;
+            mixedEntry.decision = "equal";
+            mixedEntry.change = false;
+            keptFolder.add(getParentFolder(key));
+          } else if (localEqualPrevSync && !remoteEqualPrevSync) {
             // If only one compares true (no prev also means it compares False), the other is modified. Backup and sync.
             if (
               skipSizeLargerThan <= 0 ||
@@ -1491,8 +1513,8 @@ const dispatchOperationToActualV3 = async (
     // !! we MIGHT need to upsert the record,
     // so that next time we can determine the change delta
 
-    if (r.prevSync !== undefined) {
-      // if we have prevSync,
+    if (r.prevSync !== undefined && r.decisionBranch !== 41) {
+      // if we have prevSync and it already matched without hash-repair,
       // we don't need to update prevSync, because the record is already there!
 
       // but we might need to update content, because it's a new feature
@@ -2070,6 +2092,28 @@ export async function syncer(
     );
     profiler?.insert(`finish step${step} (build partial mixedEntity)`);
 
+    const isLocalContentEqualToRemote: LocalContentMatcherFunc | undefined =
+      settings.serviceType === "s3" && fsEncrypt.isPasswordEmpty()
+        ? async (key, remoteEntity) => {
+            if (parseStrongS3ETag(remoteEntity.etag) === undefined) {
+              return false;
+            }
+            try {
+              const localBytes = await fsLocal.readFile(key);
+              return doesLocalContentMatchS3ETag(
+                localBytes,
+                remoteEntity.etag
+              );
+            } catch (e) {
+              console.warn(
+                `S3 ETag hash verification skipped for "${key}":`,
+                e
+              );
+              return false;
+            }
+          }
+        : undefined;
+
     mixedEntityMappings = await getSyncPlanInplace(
       mixedEntityMappings,
       settings.skipSizeLargerThan ?? -1,
@@ -2078,7 +2122,8 @@ export async function syncer(
       profiler,
       settings,
       triggerSource,
-      configDir
+      configDir,
+      isLocalContentEqualToRemote
     );
     console.debug(`mixedEntityMappings:`);
     console.debug(mixedEntityMappings); // for debugging

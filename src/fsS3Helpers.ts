@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import * as path from "path";
 import type { HeadObjectCommandOutput, _Object } from "@aws-sdk/client-s3";
 import {
@@ -5,6 +6,8 @@ import {
   assertValidEntitySize,
   isValidByteSize,
 } from "./baseTypes";
+
+export const S3_DEFAULT_MULTIPART_CHUNK_BYTES = 5 * 1024 * 1024;
 
 export const simpleTransRemotePrefix = (x: string): string => {
   if (x === undefined) {
@@ -241,3 +244,106 @@ export function fromS3HeadObjectToEntity(
   assertValidEntitySize(entity, "fromS3HeadObjectToEntity");
   return entity;
 }
+
+export interface ParsedS3ETag {
+  readonly hex: string;
+  readonly partCount: number | null;
+}
+
+const SINGLE_PART_ETAG_RE = /^([0-9a-f]{32})$/i;
+const MULTIPART_ETAG_RE = /^([0-9a-f]{32})-([1-9][0-9]*)$/i;
+
+/**
+ * Parses a strong S3 ETag (single-part 32-hex MD5 or multipart `<32-hex>-<parts>`).
+ * Returns undefined for missing, weak (`W/`), or non-MD5 ETags (e.g. KMS/SSE-KMS).
+ */
+export const parseStrongS3ETag = (
+  rawEtag?: string
+): ParsedS3ETag | undefined => {
+  if (rawEtag === undefined) {
+    return undefined;
+  }
+  const trimmed = rawEtag.trim();
+  if (trimmed === "" || isWeakETag(trimmed)) {
+    return undefined;
+  }
+  const unquoted =
+    trimmed.startsWith('"') && trimmed.endsWith('"')
+      ? trimmed.slice(1, -1)
+      : trimmed;
+
+  const single = SINGLE_PART_ETAG_RE.exec(unquoted);
+  if (single !== null) {
+    return { hex: single[1].toLowerCase(), partCount: null };
+  }
+
+  const multi = MULTIPART_ETAG_RE.exec(unquoted);
+  if (multi !== null) {
+    return {
+      hex: multi[1].toLowerCase(),
+      partCount: Number.parseInt(multi[2], 10),
+    };
+  }
+
+  return undefined;
+};
+
+/**
+ * Computes an S3-compatible ETag from local bytes:
+ * - Single-part (`partCount === null`): lowercase hex MD5 of full content.
+ * - Multipart (`partCount !== null`): `<md5(concat(md5(part_i)))>-<numParts>`
+ *   using `partSizeBytes` (default 5 MiB, matching `Upload` in `src/fsS3.ts`).
+ */
+export const computeS3CompatibleETag = (
+  content: ArrayBuffer | Uint8Array,
+  partCount: number | null,
+  partSizeBytes: number = S3_DEFAULT_MULTIPART_CHUNK_BYTES
+): string => {
+  const bytes =
+    content instanceof Uint8Array ? content : new Uint8Array(content);
+
+  if (partCount === null) {
+    return createHash("md5").update(bytes).digest("hex");
+  }
+
+  if (bytes.byteLength === 0 || partSizeBytes <= 0) {
+    return "";
+  }
+
+  const partDigests: Buffer[] = [];
+  for (let offset = 0; offset < bytes.byteLength; offset += partSizeBytes) {
+    const end = Math.min(offset + partSizeBytes, bytes.byteLength);
+    const chunk = bytes.subarray(offset, end);
+    partDigests.push(createHash("md5").update(chunk).digest());
+  }
+
+  const combinedHex = createHash("md5")
+    .update(Buffer.concat(partDigests))
+    .digest("hex");
+  return `${combinedHex}-${partDigests.length}`;
+};
+
+/**
+ * Cryptographically verifies whether local file bytes match a strong S3 ETag.
+ * Returns false (never guesses) for weak, missing, or non-matching ETags.
+ */
+export const doesLocalContentMatchS3ETag = (
+  content: ArrayBuffer | Uint8Array,
+  remoteETag?: string,
+  partSizeBytes: number = S3_DEFAULT_MULTIPART_CHUNK_BYTES
+): boolean => {
+  const parsed = parseStrongS3ETag(remoteETag);
+  if (parsed === undefined) {
+    return false;
+  }
+  const expected =
+    parsed.partCount === null
+      ? parsed.hex
+      : `${parsed.hex}-${parsed.partCount}`;
+  const actual = computeS3CompatibleETag(
+    content,
+    parsed.partCount,
+    partSizeBytes
+  );
+  return actual === expected;
+};

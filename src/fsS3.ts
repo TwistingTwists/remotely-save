@@ -37,6 +37,7 @@ import { bufferToArrayBuffer, getFolderLevels } from "./misc";
 
 import { FakeFs } from "./fsAll";
 import {
+  S3_DEFAULT_MULTIPART_CHUNK_BYTES,
   type S3StatFallback,
   fromS3HeadObjectToEntity,
   fromS3ObjectToEntity,
@@ -591,7 +592,7 @@ export class FakeFsS3 extends FakeFs {
       throw Error(`_writeFileFromRoot should only accept prefix-ed path`);
     }
 
-    const bytesIn5MB = 5242880;
+    const bytesIn5MB = S3_DEFAULT_MULTIPART_CHUNK_BYTES;
     const body = new Uint8Array(content);
 
     let contentType = DEFAULT_CONTENT_TYPE;

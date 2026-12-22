@@ -1,11 +1,14 @@
 import { describe, expect, it } from "bun:test";
 import type { HeadObjectCommandOutput, _Object } from "@aws-sdk/client-s3";
 import {
+  computeS3CompatibleETag,
+  doesLocalContentMatchS3ETag,
   fromS3HeadObjectToEntity,
   fromS3ObjectToEntity,
   isWeakETag,
   needsReliableStatFallback,
   normalizeS3ETag,
+  parseStrongS3ETag,
 } from "../src/fsS3Helpers";
 
 const makeHead = (
@@ -265,5 +268,49 @@ describe("fsS3Helpers: fromS3ObjectToEntity", () => {
         {}
       )
     ).toThrow(/LastModified/i);
+  });
+
+  it("parses strong single-part and multipart S3 ETags and rejects weak/malformed ETags", () => {
+    expect(parseStrongS3ETag('"d41d8cd98f00b204e9800998ecf8427e"')).toEqual({
+      hex: "d41d8cd98f00b204e9800998ecf8427e",
+      partCount: null,
+    });
+    expect(
+      parseStrongS3ETag('"15c63fa053a46ea7003bac4cd847f3f2-2"')
+    ).toEqual({
+      hex: "15c63fa053a46ea7003bac4cd847f3f2",
+      partCount: 2,
+    });
+    expect(
+      parseStrongS3ETag('W/"d41d8cd98f00b204e9800998ecf8427e"')
+    ).toBeUndefined();
+    expect(parseStrongS3ETag("")).toBeUndefined();
+    expect(parseStrongS3ETag('"not-an-md5"')).toBeUndefined();
+  });
+
+  it("verifies single-part and multipart S3 ETag matches against local bytes", () => {
+    const content = new TextEncoder().encode("hello turso obsidian sync!");
+    const expectedSingle = `"${computeS3CompatibleETag(content, null)}"`;
+    expect(doesLocalContentMatchS3ETag(content, expectedSingle)).toBe(true);
+
+    // 1-byte modification of exact same length must fail
+    const modified = new TextEncoder().encode("hello turso obsidian sync?");
+    expect(modified.byteLength).toBe(content.byteLength);
+    expect(doesLocalContentMatchS3ETag(modified, expectedSingle)).toBe(false);
+
+    // Weak ETag must never match
+    expect(doesLocalContentMatchS3ETag(content, `W/${expectedSingle}`)).toBe(
+      false
+    );
+
+    // Multipart ETag with 10-byte chunks (26 bytes -> 3 parts)
+    const expectedMulti = `"${computeS3CompatibleETag(content, 3, 10)}"`;
+    expect(expectedMulti.endsWith('-3"')).toBe(true);
+    expect(doesLocalContentMatchS3ETag(content, expectedMulti, 10)).toBe(true);
+    expect(doesLocalContentMatchS3ETag(modified, expectedMulti, 10)).toBe(
+      false
+    );
+    // Wrong chunk size mismatch must fail safely
+    expect(doesLocalContentMatchS3ETag(content, expectedMulti, 16)).toBe(false);
   });
 });
