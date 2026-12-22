@@ -1,4 +1,10 @@
-import type { CipherMethodType, Entity } from "./baseTypes";
+import {
+  type CipherMethodType,
+  type EncryptedEntity,
+  type Entity,
+  assertValidEncryptedEntity,
+  assertValidEntitySize,
+} from "./baseTypes";
 import * as openssl from "./encryptOpenSSL";
 import * as rclone from "./encryptRClone";
 import { isSpecialFolderNameToSkip, isVaildText } from "./misc";
@@ -63,10 +69,12 @@ export interface PasswordCheckType {
 /**
  * Useful if isPasswordEmpty()
  */
-function copyEntityAndCopyKeyEncSizeEnc(entity: Entity) {
+function copyEntityAndCopyKeyEncSizeEnc(entity: Entity): EncryptedEntity {
+  assertValidEntitySize(entity, "copyEntityAndCopyKeyEncSizeEnc");
   const res = cloneDeep(entity);
   res["keyEnc"] = res["keyRaw"];
   res["sizeEnc"] = res["sizeRaw"];
+  assertValidEncryptedEntity(res, "copyEntityAndCopyKeyEncSizeEnc");
   return res;
 }
 
@@ -170,23 +178,24 @@ export class FakeFsEncrypt extends FakeFs {
     }
   }
 
-  async walk(): Promise<Entity[]> {
+  async walk(): Promise<EncryptedEntity[]> {
     const innerWalkResult = await this.innerFs.walk();
     return await this._dealWithWalk(innerWalkResult);
   }
 
-  async walkPartial(): Promise<Entity[]> {
+  async walkPartial(): Promise<EncryptedEntity[]> {
     const innerWalkResult = await this.innerFs.walkPartial();
     return await this._dealWithWalk(innerWalkResult);
   }
 
-  async _dealWithWalk(innerWalkResult: Entity[]): Promise<Entity[]> {
-    const res: Entity[] = [];
+  async _dealWithWalk(innerWalkResult: Entity[]): Promise<EncryptedEntity[]> {
+    const res: EncryptedEntity[] = [];
 
     if (this.isPasswordEmpty()) {
       for (const innerEntity of innerWalkResult) {
-        res.push(copyEntityAndCopyKeyEncSizeEnc(innerEntity));
-        this.cacheMapOrigToEnc[innerEntity.key!] = innerEntity.key!;
+        const copied = copyEntityAndCopyKeyEncSizeEnc(innerEntity);
+        res.push(copied);
+        this.cacheMapOrigToEnc[copied.key] = copied.key;
       }
       this.hasCacheMap = true;
       return res;
@@ -195,21 +204,25 @@ export class FakeFsEncrypt extends FakeFs {
         if (isSpecialFolderNameToSkip(innerEntity.keyRaw, [])) {
           continue;
         }
+        assertValidEntitySize(innerEntity, "FakeFsEncrypt._dealWithWalk");
 
         const key = await this._decryptName(innerEntity.keyRaw);
         const size = key.endsWith("/") ? 0 : undefined;
-        res.push({
+        const encrypted: EncryptedEntity = {
           key: key,
           keyRaw: innerEntity.keyRaw,
-          keyEnc: innerEntity.key!,
+          keyEnc: innerEntity.key,
           mtimeCli: innerEntity.mtimeCli,
           mtimeSvr: innerEntity.mtimeSvr,
           size: size,
-          sizeEnc: innerEntity.size!,
+          sizeEnc: innerEntity.sizeRaw,
           sizeRaw: innerEntity.sizeRaw,
+          etag: innerEntity.etag,
           hash: undefined,
           synthesizedFolder: innerEntity.synthesizedFolder,
-        });
+        };
+        assertValidEncryptedEntity(encrypted, "FakeFsEncrypt._dealWithWalk");
+        res.push(encrypted);
 
         this.cacheMapOrigToEnc[key] = innerEntity.keyRaw;
       }
@@ -218,7 +231,7 @@ export class FakeFsEncrypt extends FakeFs {
     }
   }
 
-  async stat(key: string): Promise<Entity> {
+  async stat(key: string): Promise<EncryptedEntity> {
     if (!this.hasCacheMap) {
       throw new Error("You have to build the cacheMap firstly for stat");
     }
@@ -231,22 +244,30 @@ export class FakeFsEncrypt extends FakeFs {
     if (this.isPasswordEmpty()) {
       return copyEntityAndCopyKeyEncSizeEnc(innerEntity);
     } else {
-      return {
+      assertValidEntitySize(innerEntity, "FakeFsEncrypt.stat");
+      const encrypted: EncryptedEntity = {
         key: key,
         keyRaw: innerEntity.keyRaw,
-        keyEnc: innerEntity.key!,
+        keyEnc: innerEntity.key,
         mtimeCli: innerEntity.mtimeCli,
         mtimeSvr: innerEntity.mtimeSvr,
-        size: undefined,
-        sizeEnc: innerEntity.size!,
+        size: key.endsWith("/") ? 0 : undefined,
+        sizeEnc: innerEntity.sizeRaw,
         sizeRaw: innerEntity.sizeRaw,
+        etag: innerEntity.etag,
         hash: undefined,
         synthesizedFolder: innerEntity.synthesizedFolder,
       };
+      assertValidEncryptedEntity(encrypted, "FakeFsEncrypt.stat");
+      return encrypted;
     }
   }
 
-  async mkdir(key: string, mtime?: number, ctime?: number): Promise<Entity> {
+  async mkdir(
+    key: string,
+    mtime?: number,
+    ctime?: number
+  ): Promise<EncryptedEntity> {
     if (!this.hasCacheMap) {
       throw new Error("You have to build the cacheMap firstly for mkdir");
     }
@@ -280,18 +301,22 @@ export class FakeFsEncrypt extends FakeFs {
         mtime ?? now,
         ctime ?? now
       );
-      return {
+      assertValidEntitySize(innerEntity, "FakeFsEncrypt.mkdir");
+      const encrypted: EncryptedEntity = {
         key: key,
         keyRaw: innerEntity.keyRaw,
-        keyEnc: innerEntity.key!,
+        keyEnc: innerEntity.key,
         mtimeCli: innerEntity.mtimeCli,
         mtimeSvr: innerEntity.mtimeSvr,
         size: 0,
-        sizeEnc: innerEntity.size!,
+        sizeEnc: innerEntity.sizeRaw,
         sizeRaw: innerEntity.sizeRaw,
+        etag: innerEntity.etag,
         hash: undefined,
         synthesizedFolder: innerEntity.synthesizedFolder,
       };
+      assertValidEncryptedEntity(encrypted, "FakeFsEncrypt.mkdir");
+      return encrypted;
     }
   }
 
@@ -300,7 +325,7 @@ export class FakeFsEncrypt extends FakeFs {
     content: ArrayBuffer,
     mtime: number,
     ctime: number
-  ): Promise<Entity> {
+  ): Promise<EncryptedEntity> {
     if (!this.hasCacheMap) {
       throw new Error("You have to build the cacheMap firstly for readFile");
     }
@@ -330,18 +355,22 @@ export class FakeFsEncrypt extends FakeFs {
         mtime,
         ctime
       );
-      return {
+      assertValidEntitySize(innerEntity, "FakeFsEncrypt.writeFile");
+      const encrypted: EncryptedEntity = {
         key: key,
         keyRaw: innerEntity.keyRaw,
-        keyEnc: innerEntity.key!,
+        keyEnc: innerEntity.key,
         mtimeCli: innerEntity.mtimeCli,
         mtimeSvr: innerEntity.mtimeSvr,
         size: undefined,
-        sizeEnc: innerEntity.size!,
+        sizeEnc: innerEntity.sizeRaw,
         sizeRaw: innerEntity.sizeRaw,
+        etag: innerEntity.etag,
         hash: undefined,
         synthesizedFolder: innerEntity.synthesizedFolder,
       };
+      assertValidEncryptedEntity(encrypted, "FakeFsEncrypt.writeFile");
+      return encrypted;
     }
   }
 
@@ -409,11 +438,12 @@ export class FakeFsEncrypt extends FakeFs {
     }
   }
 
-  async encryptEntity(input: Entity): Promise<Entity> {
+  async encryptEntity(input: Entity): Promise<EncryptedEntity> {
     if (input.key === undefined) {
       // input.key should always have value
       throw Error(`input ${input.keyRaw} is abnormal without key`);
     }
+    assertValidEntitySize(input, "FakeFsEncrypt.encryptEntity");
 
     if (this.isPasswordEmpty()) {
       return copyEntityAndCopyKeyEncSizeEnc(input);
@@ -421,11 +451,15 @@ export class FakeFsEncrypt extends FakeFs {
 
     // below is for having password
     const local = cloneDeep(input);
-    if (local.sizeEnc === undefined && local.size !== undefined) {
-      // it's not filled yet, we fill it
-      // local.size is possibly undefined if it's "prevSync" Entity
-      // but local.key should always have value
-      local.sizeEnc = this._getSizeFromOrigToEnc(local.size);
+    if (local.sizeEnc === undefined) {
+      if (local.size !== undefined) {
+        // it's not filled yet, we fill it
+        // local.size is possibly undefined if it's "prevSync" Entity
+        // but local.key should always have value
+        local.sizeEnc = this._getSizeFromOrigToEnc(local.size);
+      } else {
+        local.sizeEnc = local.sizeRaw;
+      }
     }
 
     if (local.keyEnc === undefined || local.keyEnc === "") {
@@ -441,10 +475,11 @@ export class FakeFsEncrypt extends FakeFs {
         this.cacheMapOrigToEnc[input.key] = keyEnc;
       }
     }
+    assertValidEncryptedEntity(local, "FakeFsEncrypt.encryptEntity");
     return local;
   }
 
-  async _encryptContent(content: ArrayBuffer) {
+  async _encryptContent(content: ArrayBuffer): Promise<ArrayBuffer> {
     // console.debug("start encryptContent");
     if (this.password === "") {
       return content;
@@ -454,20 +489,20 @@ export class FakeFsEncrypt extends FakeFs {
       if (res === undefined) {
         throw Error(`cannot encrypt content`);
       }
-      return res;
+      return res instanceof ArrayBuffer ? res : new Uint8Array(res).slice().buffer;
     } else if (this.method === "rclone-base64") {
       const res =
         await this.cipherRClone!.encryptContentByCallingWorker(content);
       if (res === undefined) {
         throw Error(`cannot encrypt content`);
       }
-      return res;
+      return res instanceof ArrayBuffer ? res : new Uint8Array(res).slice().buffer;
     } else {
       throw Error(`not supported encrypt method=${this.method}`);
     }
   }
 
-  async _decryptContent(content: ArrayBuffer) {
+  async _decryptContent(content: ArrayBuffer): Promise<ArrayBuffer> {
     // console.debug("start decryptContent");
     if (this.password === "") {
       return content;
@@ -477,14 +512,14 @@ export class FakeFsEncrypt extends FakeFs {
       if (res === undefined) {
         throw Error(`cannot decrypt content`);
       }
-      return res;
+      return res instanceof ArrayBuffer ? res : new Uint8Array(res).slice().buffer;
     } else if (this.method === "rclone-base64") {
       const res =
         await this.cipherRClone!.decryptContentByCallingWorker(content);
       if (res === undefined) {
         throw Error(`cannot decrypt content`);
       }
-      return res;
+      return res instanceof ArrayBuffer ? res : new Uint8Array(res).slice().buffer;
     } else {
       throw Error(`not supported decrypt method=${this.method}`);
     }

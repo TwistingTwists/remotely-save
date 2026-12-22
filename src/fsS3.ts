@@ -6,7 +6,6 @@ import {
   DeleteObjectCommand,
   GetObjectCommand,
   HeadObjectCommand,
-  type HeadObjectCommandOutput,
   ListObjectsV2Command,
   type ListObjectsV2CommandInput,
   PutObjectCommand,
@@ -27,12 +26,23 @@ import AggregateError from "aggregate-error";
 import * as mime from "mime-types";
 import { Platform, type RequestUrlParam, requestUrl } from "obsidian";
 import PQueue from "p-queue";
-import { DEFAULT_CONTENT_TYPE, type S3Config } from "./baseTypes";
+import {
+  DEFAULT_CONTENT_TYPE,
+  type Entity,
+  type S3Config,
+  isValidByteSize,
+} from "./baseTypes";
 import { VALID_REQURL } from "./baseTypesObs";
 import { bufferToArrayBuffer, getFolderLevels } from "./misc";
 
-import type { Entity } from "./baseTypes";
 import { FakeFs } from "./fsAll";
+import {
+  type S3StatFallback,
+  fromS3HeadObjectToEntity,
+  fromS3ObjectToEntity,
+  getRemoteWithPrefixPath,
+  needsReliableStatFallback,
+} from "./fsS3Helpers";
 
 ////////////////////////////////////////////////////////////////////////////////
 // special handler using Obsidian requestUrl
@@ -97,6 +107,9 @@ class ObsHttpHandler extends FetchHttpHandler {
       }
       transformedHeaders[keyLower] = request.headers[key];
     }
+    // Prevent Cloudflare R2 / CDNs from auto-compressing HEAD/GET responses
+    // (which strips Content-Length and downgrades ETag to a weak W/"..." tag).
+    transformedHeaders["accept-encoding"] = "identity";
 
     let contentType: string | undefined = undefined;
     if (transformedHeaders["content-type"] !== undefined) {
@@ -205,12 +218,17 @@ const getObjectBodyToArrayBuffer = async (
     throw Error(`ObjectBody is undefined and don't know how to deal with it`);
   }
   if (b instanceof Readable) {
-    return (await new Promise((resolve, reject) => {
+    return await new Promise<ArrayBuffer>((resolve, reject) => {
       const chunks: Uint8Array[] = [];
       b.on("data", (chunk) => chunks.push(chunk));
       b.on("error", reject);
-      b.on("end", () => resolve(bufferToArrayBuffer(Buffer.concat(chunks))));
-    })) as ArrayBuffer;
+      b.on("end", () => {
+        const buf = Buffer.concat(chunks);
+        const ab = new ArrayBuffer(buf.byteLength);
+        new Uint8Array(ab).set(buf);
+        resolve(ab);
+      });
+    });
   } else if (b instanceof ReadableStream) {
     return await new Response(b, {}).arrayBuffer();
   } else if (b instanceof Blob) {
@@ -264,139 +282,6 @@ const getS3Client = (s3Config: S3Config) => {
   );
 
   return s3Client;
-};
-
-const getLocalNoPrefixPath = (
-  fileOrFolderPathWithRemotePrefix: string,
-  remotePrefix: string
-) => {
-  if (
-    !(
-      fileOrFolderPathWithRemotePrefix === `${remotePrefix}` ||
-      fileOrFolderPathWithRemotePrefix.startsWith(`${remotePrefix}`)
-    )
-  ) {
-    throw Error(
-      `"${fileOrFolderPathWithRemotePrefix}" doesn't starts with "${remotePrefix}"`
-    );
-  }
-  return fileOrFolderPathWithRemotePrefix.slice(`${remotePrefix}`.length);
-};
-
-const getRemoteWithPrefixPath = (
-  fileOrFolderPath: string,
-  remotePrefix: string
-) => {
-  if (remotePrefix === undefined || remotePrefix === "") {
-    return fileOrFolderPath;
-  }
-  let key = fileOrFolderPath;
-  if (fileOrFolderPath === "/" || fileOrFolderPath === "") {
-    // special
-    key = remotePrefix;
-  }
-  if (!fileOrFolderPath.startsWith("/")) {
-    key = `${remotePrefix}${fileOrFolderPath}`;
-  }
-  return key;
-};
-
-const fromS3ObjectToEntity = (
-  x: _Object,
-  remotePrefix: string,
-  mtimeRecords: Record<string, number>,
-  ctimeRecords: Record<string, number>
-) => {
-  // console.debug(`fromS3ObjectToEntity: ${x.Key!}, ${JSON.stringify(x,null,2)}`);
-  // S3 officially only supports seconds precision!!!!!
-  if (x.LastModified === undefined) {
-    throw Error(
-      `s3 object ${x.Key!} doesn't have LastModified value: ${JSON.stringify(
-        x
-      )}`
-    );
-  }
-  const mtimeSvr = Math.floor(x.LastModified.valueOf() / 1000.0) * 1000;
-  let mtimeCli = mtimeSvr;
-  if (x.Key! in mtimeRecords) {
-    const m2 = mtimeRecords[x.Key!];
-    if (m2 !== 0) {
-      // to be compatible with RClone, we read and store the time in seconds in new version!
-      if (m2 >= 1000000000000) {
-        // it's a millsecond, uploaded by old codes..
-        mtimeCli = m2;
-      } else {
-        // it's a second, uploaded by new codes of the plugin from March 24, 2024
-        mtimeCli = m2 * 1000;
-      }
-    }
-  }
-  const key = getLocalNoPrefixPath(x.Key!, remotePrefix); // we remove prefix here
-  const r: Entity = {
-    key: key, // from s3's repsective, the keyRaw is the key, we will change it in decyption
-    keyRaw: key,
-    mtimeSvr: mtimeSvr,
-    mtimeCli: mtimeCli,
-    sizeRaw: x.Size!,
-    size: x.Size!, // from s3's repsective, the sizeRaw is the size, we will change it in decyption
-    etag: x.ETag,
-    synthesizedFolder: false,
-  };
-  return r;
-};
-
-const fromS3HeadObjectToEntity = (
-  fileOrFolderPathWithRemotePrefix: string,
-  x: HeadObjectCommandOutput,
-  remotePrefix: string,
-  useAccurateMTime: boolean
-) => {
-  // console.debug(`fromS3HeadObjectToEntity: ${fileOrFolderPathWithRemotePrefix}: ${JSON.stringify(x,null,2)}`);
-  // S3 officially only supports seconds precision!!!!!
-  if (x.LastModified === undefined) {
-    throw Error(
-      `s3 object ${fileOrFolderPathWithRemotePrefix} doesn't have LastModified value: ${JSON.stringify(
-        x
-      )}`
-    );
-  }
-  const mtimeSvr = Math.floor(x.LastModified.valueOf() / 1000.0) * 1000;
-  let mtimeCli = mtimeSvr;
-  if (useAccurateMTime && x.Metadata !== undefined) {
-    const m2 = Math.floor(
-      Number.parseFloat(x.Metadata.mtime || x.Metadata.MTime || "0")
-    );
-    if (m2 !== 0) {
-      // to be compatible with RClone, we read and store the time in seconds in new version!
-      if (m2 >= 1000000000000) {
-        // it's a millsecond, uploaded by old codes..
-        mtimeCli = m2;
-      } else {
-        // it's a second, uploaded by new codes of the plugin from March 24, 2024
-        mtimeCli = m2 * 1000;
-      }
-    }
-  }
-  // console.debug(
-  //   `fromS3HeadObjectToEntity, fileOrFolderPathWithRemotePrefix=${fileOrFolderPathWithRemotePrefix}, remotePrefix=${remotePrefix}, x=${JSON.stringify(
-  //     x
-  //   )} `
-  // );
-  const key = getLocalNoPrefixPath(
-    fileOrFolderPathWithRemotePrefix,
-    remotePrefix
-  );
-  // console.debug(`fromS3HeadObjectToEntity, key=${key} after removing prefix`);
-  return {
-    key: key,
-    keyRaw: key,
-    mtimeSvr: mtimeSvr,
-    mtimeCli: mtimeCli,
-    sizeRaw: x.ContentLength,
-    size: x.ContentLength,
-    etag: x.ETag,
-    synthesizedFolder: false,
-  } as Entity;
 };
 
 export class FakeFsS3 extends FakeFs {
@@ -579,7 +464,7 @@ export class FakeFsS3 extends FakeFs {
    * the input key contains basedir (prefix),
    * but the result doesn't contain it.
    */
-  async _statFromRoot(key: string): Promise<Entity> {
+  async _statFromRoot(key: string, fallback?: S3StatFallback): Promise<Entity> {
     if (
       this.s3Config.remotePrefix !== undefined &&
       this.s3Config.remotePrefix !== "" &&
@@ -594,11 +479,33 @@ export class FakeFsS3 extends FakeFs {
       })
     );
 
+    let resolvedFallback = fallback;
+    if (
+      needsReliableStatFallback(res) &&
+      !isValidByteSize(resolvedFallback?.size)
+    ) {
+      const listRes = await this.s3Client.send(
+        new ListObjectsV2Command({
+          Bucket: this.s3Config.s3BucketName,
+          Prefix: key,
+          MaxKeys: 10,
+        })
+      );
+      const matched = listRes.Contents?.find((item) => item.Key === key);
+      if (matched !== undefined) {
+        resolvedFallback = {
+          size: matched.Size,
+          etag: matched.ETag ?? resolvedFallback?.etag,
+        };
+      }
+    }
+
     return fromS3HeadObjectToEntity(
       key,
       res,
       this.s3Config.remotePrefix ?? "",
-      this.s3Config.useAccurateMTime ?? false
+      this.s3Config.useAccurateMTime ?? false,
+      resolvedFallback
     );
   }
 
@@ -657,8 +564,8 @@ export class FakeFsS3 extends FakeFs {
     if (Object.keys(metadata).length > 0) {
       p["Metadata"] = metadata;
     }
-    await this.s3Client.send(new PutObjectCommand(p));
-    return await this._statFromRoot(key);
+    const putRes = await this.s3Client.send(new PutObjectCommand(p));
+    return await this._statFromRoot(key, { size: 0, etag: putRes?.ETag });
   }
 
   async writeFile(
@@ -725,9 +632,17 @@ export class FakeFsS3 extends FakeFs {
     upload.on("httpUploadProgress", (progress) => {
       // console.info(progress);
     });
-    await upload.done();
-
-    return await this._statFromRoot(key);
+    const uploadRes = await upload.done();
+    const entity = await this._statFromRoot(key, {
+      size: body.byteLength,
+      etag: uploadRes?.ETag,
+    });
+    if (entity.sizeRaw !== body.byteLength) {
+      throw new Error(
+        `S3 stat size mismatch after upload for "${key}": expected ${body.byteLength} bytes, got ${entity.sizeRaw}`
+      );
+    }
+    return entity;
   }
 
   async readFile(key: string): Promise<ArrayBuffer> {
